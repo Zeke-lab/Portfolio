@@ -149,6 +149,7 @@ export async function createProject(payload: ProjectInput) {
       liveUrl: payload.liveUrl || null,
       repoUrl: payload.repoUrl || null,
       caseStudyLink: payload.caseStudyLink || null,
+      architectureEnabled: payload.architectureEnabled ?? false,
       status: "published",
       technologies: {
         create: (payload.technologies ?? []).filter(Boolean).map((name, index) => ({
@@ -162,6 +163,19 @@ export async function createProject(payload: ProjectInput) {
           caption: image.caption || null,
           order: index,
         })),
+      },
+      architectureLayers: {
+        create: payload.architectureEnabled ? (payload.architectureLayers ?? []).map((layer, index) => ({
+          ...layer,
+          shortLabel: layer.shortLabel || null,
+          description: layer.description || null,
+          technologies: layer.technologies || null,
+          fileReference: layer.fileReference || null,
+          input: layer.input || null,
+          output: layer.output || null,
+          codeExample: layer.codeExample || null,
+          order: index,
+        })) : [],
       },
       ...(hasCaseStudyContent(payload.caseStudy) ? {
         caseStudy: {
@@ -180,7 +194,7 @@ export async function createProject(payload: ProjectInput) {
         },
       } : {}),
     },
-    include: { technologies: true, caseStudy: true, gallery: { orderBy: { order: "asc" } } },
+    include: { technologies: true, caseStudy: true, gallery: { orderBy: { order: "asc" } }, architectureLayers: { orderBy: { order: "asc" } } },
   });
 }
 
@@ -199,6 +213,7 @@ export async function updateProject(id: string, payload: ProjectInput) {
       liveUrl: payload.liveUrl || null,
       repoUrl: payload.repoUrl || null,
       caseStudyLink: payload.caseStudyLink || null,
+      architectureEnabled: payload.architectureEnabled ?? false,
       technologies: {
         deleteMany: {},
         create: (payload.technologies ?? []).filter(Boolean).map((name, index) => ({
@@ -213,6 +228,20 @@ export async function updateProject(id: string, payload: ProjectInput) {
           caption: image.caption || null,
           order: index,
         })),
+      },
+      architectureLayers: {
+        deleteMany: {},
+        create: payload.architectureEnabled ? (payload.architectureLayers ?? []).map((layer, index) => ({
+          ...layer,
+          shortLabel: layer.shortLabel || null,
+          description: layer.description || null,
+          technologies: layer.technologies || null,
+          fileReference: layer.fileReference || null,
+          input: layer.input || null,
+          output: layer.output || null,
+          codeExample: layer.codeExample || null,
+          order: index,
+        })) : [],
       },
       caseStudy: hasCaseStudyContent(payload.caseStudy) ? {
         upsert: {
@@ -246,7 +275,7 @@ export async function updateProject(id: string, payload: ProjectInput) {
         delete: true,
       },
     },
-    include: { technologies: true, caseStudy: true, gallery: { orderBy: { order: "asc" } } },
+    include: { technologies: true, caseStudy: true, gallery: { orderBy: { order: "asc" } }, architectureLayers: { orderBy: { order: "asc" } } },
   });
 }
 

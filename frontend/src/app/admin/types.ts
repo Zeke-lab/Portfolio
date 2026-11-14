@@ -41,6 +41,20 @@ export type ProjectCaseStudy = {
   results?: string | null;
 };
 
+export type ProjectArchitectureLayer = {
+  id?: string;
+  type: string;
+  label: string;
+  shortLabel?: string | null;
+  description?: string | null;
+  technologies?: string | null;
+  fileReference?: string | null;
+  input?: string | null;
+  output?: string | null;
+  codeExample?: string | null;
+  order?: number;
+};
+
 export type ProjectContent = {
   id: string;
   title: string;
@@ -51,6 +65,8 @@ export type ProjectContent = {
   liveUrl?: string | null;
   repoUrl?: string | null;
   caseStudyLink?: string | null;
+  architectureEnabled?: boolean;
+  architectureLayers?: ProjectArchitectureLayer[];
   technologies?: ProjectTechnology[];
   caseStudy?: ProjectCaseStudy | null;
   gallery?: { imageUrl: string; caption?: string | null }[];
@@ -143,6 +159,8 @@ export type ProjectDraft = {
   caseStudyResults: string;
   coreFeatures: string[];
   gallery: string;
+  architectureEnabled: boolean;
+  architectureLayers: ProjectArchitectureLayer[];
 };
 
 export type SkillDraft = {

@@ -8,7 +8,7 @@ import {
   CheckCircle, Globe, ChevronRight, Send, Zap, Terminal,
   GitBranch, Shield, BarChart3,
 } from "lucide-react";
-import { fetchPortfolioContent, submitContactMessage, type PortfolioView, type ApiProfile } from "./portfolio/api";
+import { API_URL, fetchPortfolioContent, submitContactMessage, type PortfolioView, type ApiProfile } from "./portfolio/api";
 import AdminDashboard from "./admin/AdminDashboard";
 import { getSkillIcon, getSkillIconIdentifier } from "./skillIcons";
 import { downloadResumePdf } from "./resumePdf";
@@ -64,8 +64,86 @@ const LIGHT_SECTION_ALT = "bg-gradient-to-b from-[#f1f5ff] via-[#e9efff] to-[#f7
 const DARK_SECTION = "bg-gradient-to-b from-background via-[#050819] to-background";
 const DARK_SECTION_ALT = "bg-gradient-to-b from-background via-[#050819] to-background";
 
+const ARCHITECTURE_LAYERS = [
+  {
+    id: "frontend",
+    label: "Frontend",
+    shortLabel: "React UI",
+    icon: Code2,
+    color: "text-cyan-300",
+    border: "border-cyan-400/40",
+    surface: "bg-cyan-400/[0.08]",
+    file: "frontend/src/app/App.tsx",
+    description: "Renders the portfolio, handles navigation, and turns API content into an interactive experience.",
+    technologies: "React · TypeScript · Motion",
+    input: "Visitor interaction",
+    output: "HTTP request",
+    code: "fetch(`${API_URL}/api/portfolio/content`)",
+  },
+  {
+    id: "api",
+    label: "API",
+    shortLabel: "Express Routes",
+    icon: Server,
+    color: "text-indigo-300",
+    border: "border-indigo-400/40",
+    surface: "bg-indigo-400/[0.08]",
+    file: "backend/src/api/portfolio.routes.ts",
+    description: "Defines the public contract for portfolio content and keeps HTTP concerns at the route boundary.",
+    technologies: "Express · REST · CORS",
+    input: "GET /api/portfolio/content",
+    output: "Validated request",
+    code: "router.get(\"/content\", getPortfolioContent)",
+  },
+  {
+    id: "service",
+    label: "Service",
+    shortLabel: "Business Logic",
+    icon: Layers,
+    color: "text-violet-300",
+    border: "border-violet-400/40",
+    surface: "bg-violet-400/[0.08]",
+    file: "backend/src/services/portfolio.service.ts",
+    description: "Coordinates the use case, selects published content, and keeps business rules out of the route handler.",
+    technologies: "TypeScript · Application logic",
+    input: "Validated request",
+    output: "Portfolio view model",
+    code: "return portfolioService.getPublishedContent()",
+  },
+  {
+    id: "repository",
+    label: "Repository",
+    shortLabel: "Data Access",
+    icon: GitBranch,
+    color: "text-emerald-300",
+    border: "border-emerald-400/40",
+    surface: "bg-emerald-400/[0.08]",
+    file: "backend/src/repositories/portfolio.repository.ts",
+    description: "Encapsulates database queries so the rest of the application does not depend on Prisma details.",
+    technologies: "Prisma · Repository pattern",
+    input: "Content query",
+    output: "Published records",
+    code: "prisma.project.findMany({ where: { status: \"published\" } })",
+  },
+  {
+    id: "database",
+    label: "Database",
+    shortLabel: "PostgreSQL",
+    icon: Database,
+    color: "text-orange-300",
+    border: "border-orange-400/40",
+    surface: "bg-orange-400/[0.08]",
+    file: "backend/prisma/schema.prisma",
+    description: "Stores profiles, projects, skills, case studies, experience, and contact messages persistently.",
+    technologies: "PostgreSQL · Supabase · Prisma",
+    input: "Relational query",
+    output: "Portfolio records",
+    code: "model Project { id String @id slug String @unique }",
+  },
+] as const;
+
 // ─── Navigation ───────────────────────────────────────────────────────────────
-function Nav({ dark, setDark, profile, onNavigateHome, onDownloadResume }: { dark: boolean; setDark: (v: boolean) => void; profile?: ApiProfile | null; onNavigateHome?: (id: string) => void; onDownloadResume?: () => void }) {
+function Nav({ dark, setDark, profile, onNavigateHome, onNavigateArchitecture, onDownloadResume }: { dark: boolean; setDark: (v: boolean) => void; profile?: ApiProfile | null; onNavigateHome?: (id: string) => void; onNavigateArchitecture?: () => void; onDownloadResume?: () => void }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -76,7 +154,12 @@ function Nav({ dark, setDark, profile, onNavigateHome, onDownloadResume }: { dar
   }, []);
 
   const navGo = (id: string) => {
-    if (window.location.pathname.startsWith("/case-study/") && onNavigateHome) {
+    if (id === "architecture" && onNavigateArchitecture) {
+      onNavigateArchitecture();
+      setOpen(false);
+      return;
+    }
+    if (window.location.pathname !== "/" && onNavigateHome) {
       onNavigateHome(id);
     } else {
       go(id);
@@ -88,6 +171,7 @@ function Nav({ dark, setDark, profile, onNavigateHome, onDownloadResume }: { dar
     { label: "About", id: "about" },
     { label: "Skills", id: "techstack" },
     { label: "Projects", id: "projects" },
+    { label: "Architecture", id: "architecture" },
     { label: "Experience", id: "experience" },
     { label: "Contact", id: "contact" },
   ];
@@ -318,14 +402,8 @@ function Hero({ profile }: { profile?: ApiProfile | null }) {
 }
 
 // ─── About ────────────────────────────────────────────────────────────────────
-function About({ profile, onDownloadResume }: { profile?: ApiProfile | null; onDownloadResume?: () => void }) {
+function About({ profile, onDownloadResume, onNavigateArchitecture }: { profile?: ApiProfile | null; onDownloadResume?: () => void; onNavigateArchitecture: () => void }) {
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const stats = [
-    { value: "Early-career", label: "Developer stage", icon: <Zap size={16} /> },
-    { value: "Full-stack", label: "Focus area", icon: <GitBranch size={16} /> },
-    { value: "Practical", label: "Build style", icon: <Terminal size={16} /> },
-    { value: "Learning", label: "Mindset", icon: <Star size={16} /> },
-  ];
 
   return (
     <section id="about" className="py-28 md:py-36 bg-background relative">
@@ -417,29 +495,25 @@ function About({ profile, onDownloadResume }: { profile?: ApiProfile | null; onD
           </div>
         </motion.div>
 
-        {/* Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.55, delay: 0.1 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4"
-        >
-          {stats.map((s) => (
-            <Glass key={s.label} className="p-3 sm:p-6 group hover:bg-white/[0.05] transition-all min-w-0">
-              <div className="flex items-center gap-2 mb-2 text-indigo-400/70 group-hover:text-indigo-400 transition-colors">
-                {s.icon}
-              </div>
-              <div
-                className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-1 bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent break-words leading-tight"
-                style={FF_DISPLAY}
-              >
-                {s.value}
-              </div>
-              <div className="text-xs sm:text-sm text-muted-foreground break-words" style={FF_BODY}>{s.label}</div>
-            </Glass>
-          ))}
-        </motion.div>
+        <div className="flex flex-col items-start gap-6 border-y border-border py-7 sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-xl">
+            <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-400" style={FF_MONO}>Behind this portfolio</p>
+            <h3 className="text-xl font-bold text-foreground" style={FF_DISPLAY}>Explore how it works.</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground" style={FF_BODY}>Follow a request from React to the API and database in the interactive system map.</p>
+          </div>
+          <a
+            href="/architecture"
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              onNavigateArchitecture();
+            }}
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-border px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
+            style={FF_DISPLAY}
+          >
+            Explore architecture <ArrowRight size={15} aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -536,6 +610,223 @@ function Projects({
         </div>
       </div>
     </section>
+  );
+}
+
+function InteractiveArchitecture({ projectTitle, projectLayers }: {
+  projectTitle: string;
+  projectLayers?: Array<{
+    type: string;
+    label: string;
+    shortLabel: string | null;
+    description: string | null;
+    technologies: string | null;
+    fileReference: string | null;
+    input: string | null;
+    output: string | null;
+    codeExample: string | null;
+  }>;
+}) {
+  const layerSource = projectLayers?.length ? projectLayers.map((layer, index) => ({
+    ...ARCHITECTURE_LAYERS[index % ARCHITECTURE_LAYERS.length],
+    id: `${layer.type}-${index}`,
+    label: layer.label,
+    shortLabel: layer.shortLabel || layer.type,
+    description: layer.description || "Architecture responsibility for this project layer.",
+    technologies: layer.technologies || "Not specified",
+    file: layer.fileReference || "Project reference not specified",
+    input: layer.input || "Not specified",
+    output: layer.output || "Not specified",
+    code: layer.codeExample || "Code example not specified",
+  })) : ARCHITECTURE_LAYERS;
+  const [selectedLayerId, setSelectedLayerId] = useState<string>(layerSource[0].id);
+  const [requestState, setRequestState] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [requestMs, setRequestMs] = useState<number | null>(null);
+  const [requestSummary, setRequestSummary] = useState("Run the public content request to verify the flow.");
+  const selectedLayer = layerSource.find((layer) => layer.id === selectedLayerId) ?? layerSource[0];
+  const SelectedIcon = selectedLayer.icon;
+
+  const runArchitectureRequest = async () => {
+    setRequestState("loading");
+    setRequestSummary("Requesting published portfolio content...");
+    const startedAt = performance.now();
+
+    try {
+      const response = await fetch(`${API_URL}/api/portfolio/content`);
+      const elapsed = Math.round(performance.now() - startedAt);
+      setRequestMs(elapsed);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const content = await response.json() as { projects?: unknown[]; skills?: unknown[] };
+      setRequestState("success");
+      setRequestSummary(`${content.projects?.length ?? 0} projects and ${content.skills?.length ?? 0} skills returned.`);
+    } catch {
+      setRequestState("error");
+      setRequestSummary("The API is unavailable. Start the backend to run this demo.");
+    }
+  };
+
+  return (
+    <div className="mb-12">
+      <div className="mb-5 flex items-center gap-4">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-indigo-300" style={FF_BODY}>Interactive Architecture</p>
+        <div className="h-px flex-1 bg-white/[0.08]" />
+      </div>
+
+      <Glass className="overflow-hidden border border-white/[0.08] p-4 sm:p-6 md:p-8">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-muted-foreground" style={FF_MONO}>Request flow</p>
+            <h3 className="text-xl font-bold text-foreground sm:text-2xl" style={FF_DISPLAY}>{projectTitle} architecture</h3>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[11px] text-emerald-300" style={FF_MONO}>
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-pulse" />
+            Live system map
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-stretch lg:gap-0">
+          {layerSource.map((layer, index) => {
+            const LayerIcon = layer.icon;
+            const isSelected = layer.id === selectedLayer.id;
+            return (
+              <React.Fragment key={layer.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedLayerId(layer.id)}
+                  aria-pressed={isSelected}
+                  className={`group flex min-h-[92px] flex-1 items-center gap-3 rounded-xl border p-3 text-left transition-all lg:block lg:min-h-0 lg:p-4 ${isSelected ? `${layer.border} ${layer.surface}` : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.18] hover:bg-white/[0.05]"}`}
+                >
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${isSelected ? `${layer.border} ${layer.surface}` : "border-white/[0.08] bg-white/[0.04]"}`}>
+                    <LayerIcon size={18} className={isSelected ? layer.color : "text-muted-foreground"} />
+                  </span>
+                  <span className="min-w-0 lg:mt-3 lg:block">
+                    <span className={`block text-[12px] font-bold ${isSelected ? layer.color : "text-foreground"}`} style={FF_DISPLAY}>{layer.label}</span>
+                    <span className="mt-1 block truncate text-[11px] text-muted-foreground" style={FF_MONO}>{layer.shortLabel}</span>
+                  </span>
+                </button>
+                {index < ARCHITECTURE_LAYERS.length - 1 ? (
+                  <div className="flex h-5 items-center justify-center text-muted-foreground/40 lg:h-auto lg:w-8">
+                    <ArrowRight size={15} className="rotate-90 lg:rotate-0" />
+                  </div>
+                ) : null}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        <motion.div
+          key={selectedLayer.id}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="mt-6 grid gap-4 border-t border-white/[0.08] pt-6 lg:grid-cols-[1fr_0.8fr]"
+        >
+          <div>
+            <div className="mb-4 flex items-center gap-3">
+              <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${selectedLayer.surface}`}>
+                <SelectedIcon size={17} className={selectedLayer.color} />
+              </span>
+              <div>
+                <p className={`text-sm font-bold ${selectedLayer.color}`} style={FF_DISPLAY}>{selectedLayer.label}</p>
+                <p className="text-[11px] text-muted-foreground" style={FF_MONO}>{selectedLayer.file}</p>
+              </div>
+            </div>
+            <p className="max-w-2xl text-[13.5px] leading-[1.8] text-muted-foreground" style={FF_BODY}>{selectedLayer.description}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] text-muted-foreground" style={FF_MONO}>{selectedLayer.technologies}</span>
+            </div>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-white/[0.08] bg-[#03050c]/55 p-4">
+              <div className="mb-2 text-[10px] uppercase tracking-[0.15em] text-muted-foreground" style={FF_MONO}>Code excerpt</div>
+              <code className="whitespace-nowrap text-[11px] text-cyan-200" style={FF_MONO}>{selectedLayer.code}</code>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/[0.08] bg-[#03050c]/45 p-4">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground" style={FF_MONO}>Request preview</span>
+              <span className={`rounded-md px-2 py-1 text-[10px] ${requestState === "error" ? "bg-rose-400/10 text-rose-300" : requestState === "success" ? "bg-emerald-400/10 text-emerald-300" : "bg-white/[0.06] text-muted-foreground"}`} style={FF_MONO}>
+                {requestState === "loading" ? "RUNNING" : requestState === "success" ? "200 OK" : requestState === "error" ? "ERROR" : "READY"}
+              </span>
+            </div>
+            <div className="space-y-3 text-[11px]" style={FF_MONO}>
+              <div className="flex items-start justify-between gap-4"><span className="text-muted-foreground">Input</span><span className="text-right text-foreground/80">{selectedLayer.input}</span></div>
+              <div className="flex items-start justify-between gap-4"><span className="text-muted-foreground">Output</span><span className="text-right text-foreground/80">{selectedLayer.output}</span></div>
+              <div className="flex items-start justify-between gap-4"><span className="text-muted-foreground">Time</span><span className="text-right text-foreground/80">{requestMs === null ? "Not run" : `${requestMs}ms`}</span></div>
+              <p className={`border-t border-white/[0.08] pt-3 leading-relaxed ${requestState === "error" ? "text-rose-300" : requestState === "success" ? "text-emerald-300" : "text-muted-foreground"}`}>{requestSummary}</p>
+              <button type="button" onClick={runArchitectureRequest} disabled={requestState === "loading"} className="mt-1 inline-flex items-center gap-2 rounded-lg border border-indigo-400/30 bg-indigo-400/[0.08] px-3 py-2 text-[11px] font-semibold text-indigo-200 transition-colors hover:bg-indigo-400/[0.16] disabled:cursor-wait disabled:opacity-60" style={FF_MONO}>
+                <Terminal size={13} />
+                {requestState === "loading" ? "Running..." : "Run request"}
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      </Glass>
+    </div>
+  );
+}
+
+function ArchitecturePage({ dark, onBack }: { dark: boolean; onBack?: () => void }) {
+  const sectionClass = dark ? DARK_SECTION_ALT : LIGHT_SECTION_ALT;
+  const workflow = [
+    { number: "01", title: "Request", description: "A visitor opens the portfolio or asks for content." },
+    { number: "02", title: "Route", description: "Express receives the request at a public API boundary." },
+    { number: "03", title: "Resolve", description: "Application logic selects published portfolio data." },
+    { number: "04", title: "Persist", description: "Prisma reads the structured PostgreSQL records." },
+    { number: "05", title: "Render", description: "React turns the response into the interface." },
+  ];
+
+  return (
+    <main className={`min-h-screen ${sectionClass}`}>
+      <section className="relative overflow-hidden border-b border-white/[0.08] px-4 pb-16 pt-32 sm:px-6 md:pb-20 md:pt-40">
+        <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)", backgroundSize: "42px 42px" }} aria-hidden="true" />
+        <div className="relative mx-auto max-w-[1200px]">
+          {onBack ? (
+            <button type="button" onClick={onBack} className="mb-10 inline-flex items-center gap-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground" style={FF_DISPLAY}>
+              <ArrowRight size={14} className="rotate-180" />
+              Back to portfolio
+            </button>
+          ) : null}
+          <div className="max-w-3xl">
+            <Eyebrow text="System map" />
+            <h1 className="mb-6 text-4xl font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl md:text-7xl" style={FF_DISPLAY}>
+              How this portfolio
+              <span className="block bg-gradient-to-r from-cyan-300 via-indigo-300 to-violet-300 bg-clip-text text-transparent">moves information.</span>
+            </h1>
+            <p className="max-w-2xl text-[15px] leading-[1.85] text-muted-foreground sm:text-base" style={FF_BODY}>
+              A working map of the application behind this website. Follow one request from the visitor&apos;s browser through the API, application layers, and database before it returns as a rendered page.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 md:py-20">
+        <div className="mb-7 flex items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-300" style={FF_BODY}>Request lifecycle</p>
+            <h2 className="text-2xl font-bold text-foreground sm:text-3xl" style={FF_DISPLAY}>One request, five responsibilities.</h2>
+          </div>
+          <span className="hidden rounded-full border border-white/[0.1] px-3 py-1.5 text-[10px] text-muted-foreground sm:block" style={FF_MONO}>GET /api/portfolio/content</span>
+        </div>
+
+        <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.1] bg-white/[0.1] md:grid-cols-5">
+          {workflow.map((step, index) => (
+            <div key={step.number} className="relative bg-[#080d1e]/95 p-5 md:min-h-[170px]">
+              <div className="mb-8 flex items-center justify-between">
+                <span className="text-[11px] text-cyan-300" style={FF_MONO}>{step.number}</span>
+                {index < workflow.length - 1 ? <ArrowRight size={14} className="hidden text-muted-foreground/50 md:block" aria-hidden="true" /> : null}
+              </div>
+              <h3 className="mb-2 text-sm font-bold text-foreground" style={FF_DISPLAY}>{step.title}</h3>
+              <p className="text-[12px] leading-[1.65] text-muted-foreground" style={FF_BODY}>{step.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1200px] px-4 pb-12 sm:px-6 md:pb-20">
+        <InteractiveArchitecture projectTitle="This Portfolio" />
+      </section>
+    </main>
   );
 }
 
@@ -673,6 +964,10 @@ function CaseStudy({
         </div>}
 
         </div>
+
+        {project.architectureEnabled && project.architectureLayers.length > 0 ? (
+          <InteractiveArchitecture projectTitle={project.title} projectLayers={project.architectureLayers} />
+        ) : null}
 
         <div className="flex flex-wrap gap-3">
           {project.liveUrl ? (
@@ -1324,6 +1619,12 @@ export default function App() {
     window.requestAnimationFrame(() => go(id));
   };
 
+  const navigateArchitecture = () => {
+    window.history.pushState({}, "", "/architecture");
+    setCurrentPath("/architecture");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   if (isAdminRoute) {
     return <AdminDashboard />;
   }
@@ -1363,8 +1664,18 @@ export default function App() {
   if (caseStudyMatch) {
     return (
       <div className="min-h-screen overflow-x-clip bg-background text-foreground antialiased" style={FF_BODY}>
-        <Nav dark={dark} setDark={setDark} profile={portfolio.profile} onNavigateHome={navigateHome} onDownloadResume={() => downloadResumePdf(portfolio)} />
+        <Nav dark={dark} setDark={setDark} profile={portfolio.profile} onNavigateHome={navigateHome} onNavigateArchitecture={navigateArchitecture} onDownloadResume={() => downloadResumePdf(portfolio)} />
         <CaseStudy dark={dark} project={activeProject} onBack={() => navigateHome("projects")} />
+        <Footer profile={portfolio.profile} />
+      </div>
+    );
+  }
+
+  if (currentPath === "/architecture") {
+    return (
+      <div className="min-h-screen overflow-x-clip bg-background text-foreground antialiased" style={FF_BODY}>
+        <Nav dark={dark} setDark={setDark} profile={portfolio.profile} onNavigateHome={navigateHome} onNavigateArchitecture={navigateArchitecture} onDownloadResume={() => downloadResumePdf(portfolio)} />
+        <ArchitecturePage dark={dark} onBack={() => navigateHome("about")} />
         <Footer profile={portfolio.profile} />
       </div>
     );
@@ -1372,9 +1683,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground antialiased" style={FF_BODY}>
-      <Nav dark={dark} setDark={setDark} profile={portfolio.profile} onNavigateHome={navigateHome} onDownloadResume={() => downloadResumePdf(portfolio)} />
+      <Nav dark={dark} setDark={setDark} profile={portfolio.profile} onNavigateHome={navigateHome} onNavigateArchitecture={navigateArchitecture} onDownloadResume={() => downloadResumePdf(portfolio)} />
       <Hero profile={portfolio.profile} />
-      <About profile={portfolio.profile} onDownloadResume={() => downloadResumePdf(portfolio)} />
+      <About profile={portfolio.profile} onDownloadResume={() => downloadResumePdf(portfolio)} onNavigateArchitecture={navigateArchitecture} />
       <TechStack dark={dark} techGrid={portfolio.techGrid} />
       <Projects
         dark={dark}

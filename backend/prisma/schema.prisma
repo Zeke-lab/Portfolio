@@ -70,6 +70,7 @@ model Project {
   liveUrl      String?
   repoUrl      String?
   caseStudyLink String?
+  architectureEnabled Boolean          @default(false)
   featured     Boolean            @default(false)
   status       ContentStatus      @default(draft)
   createdAt    DateTime           @default(now())
@@ -78,9 +79,31 @@ model Project {
   technologies ProjectTechnology[]
   caseStudy    CaseStudy?
   gallery      ProjectGallery[]
+  architectureLayers ProjectArchitectureLayer[]
 
   @@index([featured])
   @@index([status])
+}
+
+model ProjectArchitectureLayer {
+  id             String   @id @default(cuid())
+  projectId      String
+  type           String
+  label          String
+  shortLabel     String?
+  description    String?
+  technologies   String?
+  fileReference  String?
+  input          String?
+  output         String?
+  codeExample    String?
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, order])
 }
 
 model ProjectTechnology {

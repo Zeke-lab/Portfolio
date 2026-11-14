@@ -1,6 +1,24 @@
 import { useState, useRef } from "react";
-import type { ProjectContent, ProjectDraft } from "../types";
+import type { ProjectArchitectureLayer, ProjectContent, ProjectDraft } from "../types";
 import type { Dispatch, SetStateAction } from "react";
+
+const ARCHITECTURE_LAYER_TYPES = ["frontend", "api", "service", "repository", "database", "authentication", "realtime", "storage", "custom"];
+
+function emptyArchitectureLayer(type = "custom"): ProjectArchitectureLayer {
+  const labels: Record<string, string> = {
+    frontend: "Frontend",
+    api: "API",
+    service: "Service",
+    repository: "Repository",
+    database: "Database",
+    authentication: "Authentication",
+    realtime: "Realtime",
+    storage: "Storage",
+    custom: "Custom layer",
+  };
+
+  return { type, label: labels[type] ?? "Custom layer", shortLabel: "", description: "", technologies: "", fileReference: "", input: "", output: "", codeExample: "" };
+}
 
 type Props = {
   draftProject: ProjectDraft;
@@ -251,6 +269,72 @@ export function ProjectsSection({
               </div>
             </div>
           </div>
+        </div>
+        <div className="md:col-span-2 rounded-2xl border border-cyan-400/20 bg-cyan-500/[0.04] p-4">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h4 className="text-sm font-semibold text-cyan-100">Interactive architecture</h4>
+              <p className="mt-1 text-xs leading-relaxed text-slate-400">Enable this only when you have accurate architecture details for this project.</p>
+            </div>
+            <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-xs font-semibold text-slate-200">
+              <input
+                type="checkbox"
+                checked={draftProject.architectureEnabled}
+                onChange={(event) => setDraftProject((current) => ({
+                  ...current,
+                  architectureEnabled: event.target.checked,
+                  architectureLayers: event.target.checked && current.architectureLayers.length === 0 ? [emptyArchitectureLayer("frontend")] : current.architectureLayers,
+                }))}
+                className="h-4 w-4 accent-cyan-400"
+              />
+              Enable architecture
+            </label>
+          </div>
+
+          {draftProject.architectureEnabled && (
+            <div className="mt-5 space-y-4">
+              {draftProject.architectureLayers.map((layer, index) => (
+                <div key={`architecture-layer-${index}`} className="rounded-2xl border border-white/10 bg-slate-950/45 p-4">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-200">Layer {index + 1}</p>
+                    <button type="button" onClick={() => setDraftProject((current) => ({ ...current, architectureLayers: current.architectureLayers.filter((_item, itemIndex) => itemIndex !== index) }))} className="rounded-lg border border-red-300/30 px-2.5 py-1 text-xs text-red-200 hover:bg-red-500/10">Remove</button>
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <label className="text-xs text-slate-300">Layer type
+                      <select value={layer.type} onChange={(event) => setDraftProject((current) => ({ ...current, architectureLayers: current.architectureLayers.map((item, itemIndex) => itemIndex === index ? { ...item, type: event.target.value } : item) }))} className="mt-1.5 w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-sm text-white">
+                        {ARCHITECTURE_LAYER_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+                      </select>
+                    </label>
+                    <label className="text-xs text-slate-300">Display name
+                      <input value={layer.label} onChange={(event) => setDraftProject((current) => ({ ...current, architectureLayers: current.architectureLayers.map((item, itemIndex) => itemIndex === index ? { ...item, label: event.target.value } : item) }))} placeholder="Frontend" className="mt-1.5 w-full rounded-xl border border-white/10 bg-slate-900/80 px-3 py-2.5 text-sm text-white" />
+                    </label>
+                    <label className="text-xs text-slate-300">Short label
+                      <input value={layer.shortLabel ?? ""} onChange={(event) => setDraftProject((current) => ({ ...current, architectureLayers: current.architectureLayers.map((item, itemIndex) => itemIndex === index ? { ...item, shortLabel: event.target.value } : item) }))} placeholder="React UI" className="mt-1.5 w-full rounded-xl border border-white/10 bg-slate-900/80 px-3 py-2.5 text-sm text-white" />
+                    </label>
+                    <label className="text-xs text-slate-300">Technologies
+                      <input value={layer.technologies ?? ""} onChange={(event) => setDraftProject((current) => ({ ...current, architectureLayers: current.architectureLayers.map((item, itemIndex) => itemIndex === index ? { ...item, technologies: event.target.value } : item) }))} placeholder="React, TypeScript" className="mt-1.5 w-full rounded-xl border border-white/10 bg-slate-900/80 px-3 py-2.5 text-sm text-white" />
+                    </label>
+                    <label className="text-xs text-slate-300 md:col-span-2">Responsibility
+                      <textarea value={layer.description ?? ""} onChange={(event) => setDraftProject((current) => ({ ...current, architectureLayers: current.architectureLayers.map((item, itemIndex) => itemIndex === index ? { ...item, description: event.target.value } : item) }))} rows={2} placeholder="What does this layer do?" className="mt-1.5 w-full rounded-xl border border-white/10 bg-slate-900/80 px-3 py-2.5 text-sm text-white" />
+                    </label>
+                    <label className="text-xs text-slate-300">File or module reference
+                      <input value={layer.fileReference ?? ""} onChange={(event) => setDraftProject((current) => ({ ...current, architectureLayers: current.architectureLayers.map((item, itemIndex) => itemIndex === index ? { ...item, fileReference: event.target.value } : item) }))} placeholder="src/api/orders.ts" className="mt-1.5 w-full rounded-xl border border-white/10 bg-slate-900/80 px-3 py-2.5 text-sm text-white" />
+                    </label>
+                    <label className="text-xs text-slate-300">Input
+                      <input value={layer.input ?? ""} onChange={(event) => setDraftProject((current) => ({ ...current, architectureLayers: current.architectureLayers.map((item, itemIndex) => itemIndex === index ? { ...item, input: event.target.value } : item) }))} placeholder="User request" className="mt-1.5 w-full rounded-xl border border-white/10 bg-slate-900/80 px-3 py-2.5 text-sm text-white" />
+                    </label>
+                    <label className="text-xs text-slate-300">Output
+                      <input value={layer.output ?? ""} onChange={(event) => setDraftProject((current) => ({ ...current, architectureLayers: current.architectureLayers.map((item, itemIndex) => itemIndex === index ? { ...item, output: event.target.value } : item) }))} placeholder="API response" className="mt-1.5 w-full rounded-xl border border-white/10 bg-slate-900/80 px-3 py-2.5 text-sm text-white" />
+                    </label>
+                    <label className="text-xs text-slate-300 md:col-span-2">Code example
+                      <textarea value={layer.codeExample ?? ""} onChange={(event) => setDraftProject((current) => ({ ...current, architectureLayers: current.architectureLayers.map((item, itemIndex) => itemIndex === index ? { ...item, codeExample: event.target.value } : item) }))} rows={2} placeholder="router.get('/orders', getOrders)" className="mt-1.5 w-full rounded-xl border border-white/10 bg-slate-900/80 px-3 py-2.5 font-mono text-sm text-cyan-100" />
+                    </label>
+                  </div>
+                </div>
+              ))}
+              <button type="button" onClick={() => setDraftProject((current) => ({ ...current, architectureLayers: [...current.architectureLayers, emptyArchitectureLayer()] }))} className="rounded-xl border border-cyan-300/30 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-500/20">+ Add architecture layer</button>
+            </div>
+          )}
         </div>
       </div>
       <div className="mt-6 flex justify-end gap-2"><button type="button" onClick={handleClose} disabled={submitting} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-slate-200">Cancel</button><button type="button" onClick={async () => { await onSave(); setFormOpen(false); }} disabled={submitting} className="rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{submitting ? "Saving..." : editingProjectId ? "Update project" : "Create project"}</button></div>

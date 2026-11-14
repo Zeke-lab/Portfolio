@@ -10,7 +10,19 @@ The next features should make those technical capabilities visible to visitors. 
 
 ## Recommended Features
 
-### 1. Interactive Project Architecture
+- [x] **1. Interactive Project Architecture - Done**
+
+Implemented:
+
+- Dedicated architecture workflow page.
+- Per-project architecture enable/disable toggle in the admin dashboard.
+- Repeatable architecture layers with custom layer types.
+- Layer responsibility, technology, file reference, input, output, and code-example fields.
+- Database persistence and public API support.
+- Conditional rendering on project case studies.
+- Live request preview using the public portfolio API.
+
+Project-specific architecture content still needs to be entered from the admin dashboard for each project.
 
 Allow visitors to explore how a selected project works across its technical layers:
 

@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 type ApiProject = {
   title: string;
   subtitle: string;
@@ -7,6 +7,18 @@ type ApiProject = {
   imageUrl: string | null;
   liveUrl: string | null;
   repoUrl: string | null;
+  architectureEnabled: boolean;
+  architectureLayers: {
+    type: string;
+    label: string;
+    shortLabel: string | null;
+    description: string | null;
+    technologies: string | null;
+    fileReference: string | null;
+    input: string | null;
+    output: string | null;
+    codeExample: string | null;
+  }[];
   technologies: { name: string }[];
   gallery: { imageUrl: string; caption: string | null }[];
   caseStudy: {
@@ -76,6 +88,18 @@ export type PortfolioView = {
     metric: string;
     caseStudy: Array<{ phase: string; tag: string; title: string; body: string }>;
     gallery: Array<{ imageUrl: string; caption: string | null }>;
+    architectureEnabled: boolean;
+    architectureLayers: Array<{
+      type: string;
+      label: string;
+      shortLabel: string | null;
+      description: string | null;
+      technologies: string | null;
+      fileReference: string | null;
+      input: string | null;
+      output: string | null;
+      codeExample: string | null;
+    }>;
   }>;
   experience: Array<{ company: string; logo: string; logoClass: string; role: string; period: string; location: string; desc: string; bullets: string[]; tech: string[]; accentColor: string; lineColor: string }>;
   education: Array<{ degree: string; university: string; period: string; focus: string[]; description: string }>;
@@ -159,6 +183,8 @@ export async function fetchPortfolioContent(): Promise<PortfolioView> {
         { phase: "05", tag: "Execution", title: "Execution", body: project.caseStudy.execution ?? "" },
         { phase: "06", tag: "Results", title: "Outcome", body: project.caseStudy.results ?? "" },
       ].filter((step) => step.body) : [],
+      architectureEnabled: project.architectureEnabled,
+      architectureLayers: project.architectureLayers ?? [],
     })),
     experience: content.experience.map((item, index) => ({
       company: item.company, logo: item.company.charAt(0), logoClass: index % 2 ? "bg-indigo-600 text-white" : "bg-white text-black",

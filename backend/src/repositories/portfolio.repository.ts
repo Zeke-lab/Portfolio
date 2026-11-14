@@ -55,6 +55,7 @@ export function getPortfolioRepository() {
           technologies: { orderBy: { order: "asc" } },
           caseStudy: { where: published, include: { features: { orderBy: { order: "asc" } } } },
           gallery: { orderBy: { order: "asc" } },
+          architectureLayers: { orderBy: { order: "asc" } },
         },
       });
     },

@@ -73,13 +73,14 @@ Start this only after Phase 1 content is approved and stable.
 - [x] Location field removed from education display on public portfolio.
 - [x] Profile admin inputs split Hero introduction from the detailed About biography.
 - [x] Project and experience textareas preserve separate lines on the public portfolio.
+- [x] Add per-project interactive architecture toggle, dashboard layer editor, database persistence, and public architecture rendering.
 
 ### Remaining work
 - [x] Add a location field to admin education form. Education location is already included in the institution information, so a separate field is not needed.
 - [x] Replace the browser-native month picker with a custom styled month picker for consistent dark theme. Kept the existing month input because the current behavior is acceptable.
 - [x] Replace placeholder public portfolio content with approved personal data for every section.
 - [x] Add the final generated resume PDF and connect the resume buttons.
-- [ ] Final hosting, environment, and production deployment setup.
+- [x] Final hosting, environment, and production deployment setup verified; future code changes will be redeployed from main.
 - [ ] Final QA for accessibility, mobile layout, and links before launch.
 - [x] Keep Skills and Tech Stack as one public technical-skills section: the `TechStack` component displays skill categories and technologies from the database.
 - [x] Edit the project card and education section according to senior developer feedback.
@@ -92,15 +93,16 @@ Start this only after Phase 1 content is approved and stable.
 
 - [x] Choose hosting for frontend and backend: Vercel for the frontend, Render for the backend, and Supabase for database/storage.
 - [x] Add GitHub Actions CI to build the frontend and backend on pushes and pull requests.
-- [ ] Configure production environment variables and CORS.
-- [ ] Deploy the database, API, and frontend separately.
+- [x] Deploy the frontend to Vercel.
+- [x] Configure production environment variables and CORS.
+- [x] Deploy the database, API, and frontend separately.
 - [ ] Add a custom domain, metadata, social sharing image, favicon, and analytics if wanted.
 - [ ] Perform a final cross-browser, mobile, accessibility, and link check.
 - [ ] Verify the deployed contact form and admin authentication.
 
 ## Recommended next task
 
-Configure provider environment variables, then deploy the Render API and Vercel frontend.
+Configure production environment variables and CORS, then deploy and verify the Render API and Supabase-backed production flow.
 
 ## Do it later
 - [ ] at contact page, select topic dropdown will be match with the other ui theme.

@@ -44,6 +44,8 @@ const EMPTY_PROJECT: ProjectDraft = {
   caseStudyResults: "",
   coreFeatures: [""],
   gallery: "",
+  architectureEnabled: false,
+  architectureLayers: [],
 };
 
 const EMPTY_SKILL: SkillDraft = { category: "", name: "", icon: "" };
@@ -220,6 +222,19 @@ export function useAdminDashboard() {
       caseStudyResults: project.caseStudy?.results ?? "",
       coreFeatures: (project.caseStudy?.features ?? []).map((feature: any) => feature.title),
       gallery: (project.gallery ?? []).map((image: any) => image.imageUrl).join("\n"),
+      architectureEnabled: project.architectureEnabled ?? false,
+      architectureLayers: (project.architectureLayers ?? []).map((layer: any, index: number) => ({
+        type: layer.type ?? "custom",
+        label: layer.label ?? "",
+        shortLabel: layer.shortLabel ?? "",
+        description: layer.description ?? "",
+        technologies: layer.technologies ?? "",
+        fileReference: layer.fileReference ?? "",
+        input: layer.input ?? "",
+        output: layer.output ?? "",
+        codeExample: layer.codeExample ?? "",
+        order: index,
+      })),
     });
   };
 
@@ -451,6 +466,8 @@ export function useAdminDashboard() {
           results: draftProject.caseStudyResults,
           features: draftProject.coreFeatures.filter((feature) => feature.trim()),
         },
+        architectureEnabled: draftProject.architectureEnabled,
+        architectureLayers: draftProject.architectureEnabled ? draftProject.architectureLayers.map(({ order: _order, ...layer }) => layer) : [],
         gallery: draftProject.gallery.split("\n").map((imageUrl) => imageUrl.trim()).filter(Boolean).map((imageUrl) => ({ imageUrl })),
       };
 

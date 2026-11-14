@@ -33,6 +33,18 @@ export const projectCreateSchema = z.object({
   liveUrl: optionalString,
   repoUrl: optionalString,
   caseStudyLink: optionalString,
+  architectureEnabled: z.boolean().optional().default(false),
+  architectureLayers: z.array(z.object({
+    type: z.string().min(1),
+    label: z.string().min(1),
+    shortLabel: optionalString,
+    description: optionalString,
+    technologies: optionalString,
+    fileReference: optionalString,
+    input: optionalString,
+    output: optionalString,
+    codeExample: optionalString,
+  })).optional().default([]),
   technologies: z.array(z.string()).optional().default([]),
   gallery: z.array(z.object({
     imageUrl: z.string().min(1),
