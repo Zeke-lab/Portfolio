@@ -12,6 +12,7 @@ import { API_URL, fetchPortfolioContent, submitContactMessage, type PortfolioVie
 import AdminDashboard from "./admin/AdminDashboard";
 import { getSkillIcon, getSkillIconIdentifier } from "./skillIcons";
 import { downloadResumePdf } from "./resumePdf";
+import LoadingScreen from "./LoadingScreen";
 
 // ─── global scroll helper ─────────────────────────────────────────────────────
 const go = (id: string) => {
@@ -35,17 +36,17 @@ const CAT_ICONS: Record<string, React.ComponentType<{ size?: number; className?:
 };
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
-const FF_DISPLAY = { fontFamily: "'Plus Jakarta Sans', sans-serif" };
-const FF_BODY = { fontFamily: "'Inter', sans-serif" };
+const FF_DISPLAY = { fontFamily: "'Geist', sans-serif" };
+const FF_BODY = { fontFamily: "'Geist', sans-serif" };
 const FF_MONO = { fontFamily: "'JetBrains Mono', monospace" };
 
 function Eyebrow({ text }: { text: string }) {
   return (
     <div
-      className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold tracking-wider uppercase mb-4 shadow-sm backdrop-blur-sm"
+      className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary-text text-xs font-semibold tracking-wider uppercase mb-4 shadow-sm backdrop-blur-sm"
       style={FF_MONO}
     >
-      <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
+      <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
       {text}
     </div>
   );
@@ -59,10 +60,10 @@ function Glass({ children, className = "" }: { children: React.ReactNode; classN
   );
 }
 
-const LIGHT_SECTION = "bg-gradient-to-b from-[#f7f9ff] via-[#eef2ff] to-[#f7f9ff]";
-const LIGHT_SECTION_ALT = "bg-gradient-to-b from-[#f1f5ff] via-[#e9efff] to-[#f7f9ff]";
-const DARK_SECTION = "bg-gradient-to-b from-background via-[#050819] to-background";
-const DARK_SECTION_ALT = "bg-gradient-to-b from-background via-[#050819] to-background";
+const LIGHT_SECTION = "bg-background";
+const LIGHT_SECTION_ALT = "bg-muted/40";
+const DARK_SECTION = "bg-background";
+const DARK_SECTION_ALT = "bg-muted/40";
 
 const ARCHITECTURE_LAYERS = [
   {
@@ -70,9 +71,9 @@ const ARCHITECTURE_LAYERS = [
     label: "Frontend",
     shortLabel: "React UI",
     icon: Code2,
-    color: "text-cyan-300",
-    border: "border-cyan-400/40",
-    surface: "bg-cyan-400/[0.08]",
+    color: "text-accent",
+    border: "border-accent/40",
+    surface: "bg-accent/[0.08]",
     file: "frontend/src/app/App.tsx",
     description: "Renders the portfolio, handles navigation, and turns API content into an interactive experience.",
     technologies: "React · TypeScript · Motion",
@@ -85,9 +86,9 @@ const ARCHITECTURE_LAYERS = [
     label: "API",
     shortLabel: "Express Routes",
     icon: Server,
-    color: "text-indigo-300",
-    border: "border-indigo-400/40",
-    surface: "bg-indigo-400/[0.08]",
+    color: "text-primary-text",
+    border: "border-primary/40",
+    surface: "bg-primary/[0.08]",
     file: "backend/src/api/portfolio.routes.ts",
     description: "Defines the public contract for portfolio content and keeps HTTP concerns at the route boundary.",
     technologies: "Express · REST · CORS",
@@ -100,9 +101,9 @@ const ARCHITECTURE_LAYERS = [
     label: "Service",
     shortLabel: "Business Logic",
     icon: Layers,
-    color: "text-violet-300",
-    border: "border-violet-400/40",
-    surface: "bg-violet-400/[0.08]",
+    color: "text-primary-text",
+    border: "border-primary/40",
+    surface: "bg-primary/[0.08]",
     file: "backend/src/services/portfolio.service.ts",
     description: "Coordinates the use case, selects published content, and keeps business rules out of the route handler.",
     technologies: "TypeScript · Application logic",
@@ -115,9 +116,9 @@ const ARCHITECTURE_LAYERS = [
     label: "Repository",
     shortLabel: "Data Access",
     icon: GitBranch,
-    color: "text-emerald-300",
-    border: "border-emerald-400/40",
-    surface: "bg-emerald-400/[0.08]",
+    color: "text-success",
+    border: "border-success/40",
+    surface: "bg-success/[0.08]",
     file: "backend/src/repositories/portfolio.repository.ts",
     description: "Encapsulates database queries so the rest of the application does not depend on Prisma details.",
     technologies: "Prisma · Repository pattern",
@@ -130,9 +131,9 @@ const ARCHITECTURE_LAYERS = [
     label: "Database",
     shortLabel: "PostgreSQL",
     icon: Database,
-    color: "text-orange-300",
-    border: "border-orange-400/40",
-    surface: "bg-orange-400/[0.08]",
+    color: "text-accent",
+    border: "border-accent/40",
+    surface: "bg-accent/[0.08]",
     file: "backend/prisma/schema.prisma",
     description: "Stores profiles, projects, skills, case studies, experience, and contact messages persistently.",
     technologies: "PostgreSQL · Supabase · Prisma",
@@ -180,14 +181,14 @@ function Nav({ dark, setDark, profile, onNavigateHome, onNavigateArchitecture, o
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "bg-[#03050c]/88 backdrop-blur-2xl border-b border-white/[0.06] shadow-xl shadow-black/30"
+          ? "bg-background/95 backdrop-blur-2xl border-b border-border shadow-sm"
           : "bg-transparent"
       }`}
     >
       <div className="max-w-[1260px] mx-auto px-4 sm:px-6 h-[62px] flex items-center justify-between gap-4 sm:gap-8">
         {/* Logo */}
         <button onClick={() => navGo("home")} className="min-w-0 max-w-[calc(100vw-76px)] shrink truncate text-left text-[15px] font-bold" style={FF_DISPLAY}>
-          <span className="block truncate bg-gradient-to-r from-indigo-400 via-violet-400 to-cyan-400 bg-clip-text text-transparent">
+          <span className="block truncate text-primary-text">
             {profile?.fullName || "Ye Myat Min"}
           </span>
         </button>
@@ -198,7 +199,7 @@ function Nav({ dark, setDark, profile, onNavigateHome, onNavigateArchitecture, o
             <button
               key={id}
               onClick={() => navGo(id)}
-              className="px-3 py-1.5 text-[13.5px] text-muted-foreground hover:text-foreground rounded-lg hover:bg-white/[0.05] transition-all duration-200"
+              className="px-3 py-1.5 text-[13.5px] text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-all duration-200"
             >
               {label}
             </button>
@@ -209,21 +210,21 @@ function Nav({ dark, setDark, profile, onNavigateHome, onNavigateArchitecture, o
         <div className="hidden lg:flex items-center gap-2 shrink-0">
           <button
             onClick={() => setDark(!dark)}
-            className="p-2.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/[0.06] transition-all"
+            className="p-2.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
             aria-label="Toggle theme"
           >
             {dark ? <Sun size={15} /> : <Moon size={15} />}
           </button>
           <button
             onClick={onDownloadResume}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium text-muted-foreground border border-white/[0.1] rounded-xl hover:bg-white/[0.05] hover:text-foreground transition-all"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium text-muted-foreground border border-border rounded-xl hover:bg-muted hover:text-foreground transition-all"
           >
             <Download size={13} />
             Resume
           </button>
           <button
             onClick={() => navGo("contact")}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-xl hover:opacity-90 transition-all shadow-lg shadow-indigo-500/25"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold bg-primary text-primary-foreground rounded-xl hover:opacity-90 transition-all shadow-sm"
           >
             Hire Me
             <ArrowRight size={13} />
@@ -237,7 +238,7 @@ function Nav({ dark, setDark, profile, onNavigateHome, onNavigateArchitecture, o
       </div>
 
       {open && (
-        <div className="lg:hidden bg-[#03050c]/97 backdrop-blur-2xl border-b border-white/[0.07] px-4 sm:px-6 py-5">
+        <div className="lg:hidden bg-card backdrop-blur-2xl border-b border-border px-4 sm:px-6 py-5">
           <div className="flex flex-col gap-2">
             {links.map(({ label, id }) => (
               <button
@@ -248,17 +249,17 @@ function Nav({ dark, setDark, profile, onNavigateHome, onNavigateArchitecture, o
                 {label}
               </button>
             ))}
-            <div className="flex items-center gap-3 pt-3 border-t border-white/[0.07] mt-1">
+            <div className="flex items-center gap-3 pt-3 border-t border-border mt-1">
               <button onClick={() => setDark(!dark)} className="p-2 text-muted-foreground">
                 {dark ? <Sun size={16} /> : <Moon size={16} />}
               </button>
               <button
                 onClick={() => navGo("contact")}
-                className="px-4 py-2 text-sm font-semibold bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-xl"
+                className="px-4 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-xl"
               >
                 Hire Me
               </button>
-              <button onClick={onDownloadResume} className="px-4 py-2 text-sm font-semibold text-muted-foreground border border-white/[0.1] rounded-xl">
+              <button onClick={onDownloadResume} className="px-4 py-2 text-sm font-semibold text-muted-foreground border border-border rounded-xl">
                 Resume
               </button>
             </div>
@@ -277,14 +278,10 @@ function Hero({ profile }: { profile?: ApiProfile | null }) {
       <div
         className="absolute inset-0 opacity-[0.35]"
         style={{
-          backgroundImage: "radial-gradient(rgba(255,255,255,0.055) 1px, transparent 1px)",
+          backgroundImage: "radial-gradient(var(--border) 1px, transparent 1px)",
           backgroundSize: "36px 36px",
         }}
       />
-      {/* Blobs */}
-      <div className="absolute top-0 left-0 w-[800px] h-[800px] bg-indigo-600/[0.09] rounded-full blur-[130px] -translate-x-1/4 -translate-y-1/4" />
-      <div className="absolute bottom-0 right-0 w-[700px] h-[700px] bg-violet-600/[0.09] rounded-full blur-[120px] translate-x-1/4 translate-y-1/4" />
-      <div className="absolute top-1/2 left-1/2 w-[500px] h-[500px] bg-cyan-600/[0.05] rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2" />
 
       <div className="relative z-10 w-full max-w-[1260px] mx-auto px-4 sm:px-6 pt-24 pb-16">
         <div className="grid gap-10 md:gap-16 items-center">
@@ -295,9 +292,9 @@ function Hero({ profile }: { profile?: ApiProfile | null }) {
               initial={{ opacity: 0, y: -16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2.5 px-4 py-2 mb-8 bg-emerald-500/[0.08] border border-emerald-500/20 rounded-full text-emerald-400 text-[13px] font-medium"
+              className="inline-flex items-center gap-2.5 px-4 py-2 mb-8 bg-success/[0.08] border border-success/20 rounded-full text-success text-[13px] font-medium"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
               {profile?.availability || "Open to new opportunities"}
             </motion.div>
 
@@ -313,7 +310,7 @@ function Hero({ profile }: { profile?: ApiProfile | null }) {
                 className="font-extrabold leading-[1.05] mb-5 tracking-tight"
                 style={{ ...FF_DISPLAY, fontSize: "clamp(2.8rem, 7vw, 5.25rem)" }}
               >
-                <span className="bg-gradient-to-br from-indigo-300 via-violet-300 to-cyan-300 bg-clip-text text-transparent">
+                <span className="text-primary-text">
                   {profile?.fullName || "Ye Myat Min"}
                 </span>
               </h1>
@@ -343,7 +340,7 @@ function Hero({ profile }: { profile?: ApiProfile | null }) {
             >
               <button
                 onClick={() => go("projects")}
-                className="inline-flex items-center gap-2 px-7 py-3.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 text-white rounded-2xl font-semibold hover:opacity-90 transition-all shadow-2xl shadow-indigo-500/30 text-[15px]"
+                className="inline-flex items-center gap-2 px-7 py-3.5 bg-primary text-primary-foreground rounded-2xl font-semibold hover:opacity-90 transition-all shadow-sm text-[15px]"
                 style={FF_DISPLAY}
               >
                 View Projects
@@ -351,7 +348,7 @@ function Hero({ profile }: { profile?: ApiProfile | null }) {
               </button>
               <button
                 onClick={() => go("contact")}
-                className="inline-flex items-center gap-2 px-7 py-3.5 bg-white/[0.05] border border-white/[0.12] text-foreground/85 rounded-2xl font-semibold hover:bg-white/[0.09] transition-all text-[15px]"
+                className="inline-flex items-center gap-2 px-7 py-3.5 bg-muted border border-border text-foreground/85 rounded-2xl font-semibold hover:bg-muted transition-all text-[15px]"
                 style={FF_DISPLAY}
               >
                 Contact Me
@@ -374,10 +371,10 @@ function Hero({ profile }: { profile?: ApiProfile | null }) {
               ].map((s) => (
                 <div
                   key={s.l}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-white/[0.04] border border-white/[0.07] rounded-xl text-[13px] text-muted-foreground"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 bg-muted border border-border rounded-xl text-[13px] text-muted-foreground"
                   style={FF_BODY}
                 >
-                  <span className="text-indigo-400">{s.icon}</span>
+                  <span className="text-primary-text">{s.icon}</span>
                   <span className="text-foreground font-semibold">{s.v}</span>
                   <span>{s.l}</span>
                 </div>
@@ -389,7 +386,7 @@ function Hero({ profile }: { profile?: ApiProfile | null }) {
       </div>
 
       {/* Scroll cue */}
-      <div className="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground/40">
+      <div className="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground">
         <span className="text-[10px] tracking-[0.2em] uppercase" style={FF_MONO}>scroll</span>
         <motion.div
           className="w-px h-7 bg-gradient-to-b from-muted-foreground/40 to-transparent"
@@ -417,8 +414,8 @@ function About({ profile, onDownloadResume, onNavigateArchitecture }: { profile?
         >
           {/* Profile portrait */}
           <div className="relative">
-            <div className="absolute -inset-3 border border-cyan-400/20 -rotate-2" aria-hidden="true" />
-            <div className="relative aspect-[4/5] min-h-[360px] overflow-hidden bg-slate-900 border border-white/10">
+            <div className="absolute -inset-3 border border-accent/20 -rotate-2" aria-hidden="true" />
+            <div className="relative aspect-[4/5] min-h-[360px] overflow-hidden bg-input-background border border-border">
               {profile?.avatarUrl && !avatarFailed ? (
                 <img
                   src={profile.avatarUrl}
@@ -427,7 +424,7 @@ function About({ profile, onDownloadResume, onNavigateArchitecture }: { profile?
                   onError={() => setAvatarFailed(true)}
                 />
               ) : (
-                <div className="h-full w-full flex items-center justify-center bg-slate-900 text-8xl font-extrabold text-cyan-300" style={FF_DISPLAY}>
+                <div className="h-full w-full flex items-center justify-center bg-input-background text-8xl font-extrabold text-accent" style={FF_DISPLAY}>
                   {profile?.fullName ? profile.fullName.split(" ").map((name) => name[0]).join("") : "YM"}
                 </div>
               )}
@@ -437,7 +434,7 @@ function About({ profile, onDownloadResume, onNavigateArchitecture }: { profile?
                     <p className="text-sm font-semibold" style={FF_DISPLAY}>{profile?.fullName || "Ye Myat Min"}</p>
                     <p className="mt-1 text-xs text-white/65" style={FF_MONO}>{profile?.location || "Chiang Rai, Thailand"}</p>
                   </div>
-                  <MapPin size={17} className="text-cyan-300 shrink-0" aria-hidden="true" />
+                  <MapPin size={17} className="text-accent shrink-0" aria-hidden="true" />
                 </div>
               </div>
             </div>
@@ -453,7 +450,7 @@ function About({ profile, onDownloadResume, onNavigateArchitecture }: { profile?
               Building practical software with a strong foundation in
               <br className="hidden sm:block" />
               {" "}
-              <span className="bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+              <span className="text-primary-text">
                 full-stack development
               </span>
             </h2>
@@ -466,7 +463,7 @@ function About({ profile, onDownloadResume, onNavigateArchitecture }: { profile?
               {["Full-Stack Development", "React & Node.js", "TypeScript", "PostgreSQL & Prisma", "REST APIs & Authentication"].map((t) => (
                 <span
                   key={t}
-                  className="px-3.5 py-1.5 text-[13px] font-medium text-indigo-300 bg-indigo-500/[0.07] border border-indigo-500/20 rounded-lg"
+                  className="px-3.5 py-1.5 text-[13px] font-medium text-primary-text bg-primary/[0.07] border border-primary/20 rounded-lg"
                   style={FF_BODY}
                 >
                   {t}
@@ -477,7 +474,7 @@ function About({ profile, onDownloadResume, onNavigateArchitecture }: { profile?
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => go("contact")}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-xl font-semibold hover:opacity-90 transition-all text-sm shadow-lg shadow-indigo-500/25"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-xl font-semibold hover:opacity-90 transition-all text-sm shadow-sm"
                 style={FF_DISPLAY}
               >
                 Get in Touch
@@ -485,7 +482,7 @@ function About({ profile, onDownloadResume, onNavigateArchitecture }: { profile?
               </button>
               <button
                 onClick={onDownloadResume}
-                className="inline-flex items-center gap-2 px-6 py-3 border border-white/[0.1] text-muted-foreground rounded-xl font-semibold hover:bg-white/[0.05] hover:text-foreground transition-all text-sm"
+                className="inline-flex items-center gap-2 px-6 py-3 border border-border text-muted-foreground rounded-xl font-semibold hover:bg-muted hover:text-foreground transition-all text-sm"
                 style={FF_DISPLAY}
               >
                 <Download size={14} />
@@ -497,7 +494,7 @@ function About({ profile, onDownloadResume, onNavigateArchitecture }: { profile?
 
         <div className="flex flex-col items-start gap-6 border-y border-border py-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-xl">
-            <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-400" style={FF_MONO}>Behind this portfolio</p>
+            <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-primary-text" style={FF_MONO}>Behind this portfolio</p>
             <h3 className="text-xl font-bold text-foreground" style={FF_DISPLAY}>Explore how it works.</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground" style={FF_BODY}>Follow a request from React to the API and database in the interactive system map.</p>
           </div>
@@ -508,7 +505,7 @@ function About({ profile, onDownloadResume, onNavigateArchitecture }: { profile?
               event.preventDefault();
               onNavigateArchitecture();
             }}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-border px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-border px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             style={FF_DISPLAY}
           >
             Explore architecture <ArrowRight size={15} aria-hidden="true" />
@@ -529,7 +526,7 @@ function Projects({
   projects: PortfolioView["projects"];
   onViewCaseStudy: (index: number) => void;
 }) {
-  const sectionClass = dark ? DARK_SECTION : "bg-[#f7f9ff]";
+  const sectionClass = dark ? DARK_SECTION : "bg-background";
 
   return (
     <section id="projects" className={`py-28 md:py-36 ${sectionClass}`}>
@@ -564,7 +561,7 @@ function Projects({
               transition={{ duration: 0.45, delay: i * 0.04, scale: { type: "spring", stiffness: 260, damping: 24 } }}
               className="h-full"
             >
-              <Glass className="group relative overflow-hidden h-full transition-[border-color,background-color,box-shadow] duration-300 hover:border-white/[0.16] hover:bg-white/[0.035] hover:shadow-2xl hover:shadow-indigo-950/30">
+              <Glass className="group relative overflow-hidden h-full transition-[border-color,background-color,box-shadow] duration-300 hover:border-border hover:bg-muted hover:shadow-2xl hover:shadow-primary/30">
                 <div className="relative overflow-hidden">
                   <img src={p.img} alt={p.title} className="h-56 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110" onError={(event) => { event.currentTarget.src = "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&h=560&fit=crop&auto=format"; }} />
                   <div className={`absolute inset-0 bg-gradient-to-br ${p.accentFrom}/10 ${p.accentTo}/15`} />
@@ -587,7 +584,7 @@ function Projects({
                     {p.tech.slice(0, 4).map((t) => (
                       <span
                         key={t}
-                        className="px-2.5 py-1 text-[11px] text-muted-foreground bg-white/[0.04] border border-white/[0.07] rounded-lg"
+                        className="px-2.5 py-1 text-[11px] text-muted-foreground bg-muted border border-border rounded-lg"
                         style={FF_MONO}
                       >
                         {t}
@@ -597,7 +594,7 @@ function Projects({
 
                   <button
                     onClick={() => onViewCaseStudy(i)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-[13px] font-semibold bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-xl hover:opacity-90 transition-all shadow-lg shadow-indigo-500/20"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-[13px] font-semibold bg-primary text-primary-foreground rounded-xl hover:opacity-90 transition-all shadow-sm"
                     style={FF_DISPLAY}
                   >
                     <ExternalLink size={13} />
@@ -669,18 +666,18 @@ function InteractiveArchitecture({ projectTitle, projectLayers }: {
   return (
     <div className="mb-12">
       <div className="mb-5 flex items-center gap-4">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-indigo-300" style={FF_BODY}>Interactive Architecture</p>
-        <div className="h-px flex-1 bg-white/[0.08]" />
+        <p className="text-[11px] uppercase tracking-[0.18em] text-primary-text" style={FF_BODY}>Interactive Architecture</p>
+        <div className="h-px flex-1 bg-muted" />
       </div>
 
-      <Glass className="overflow-hidden border border-white/[0.08] p-4 sm:p-6 md:p-8">
+      <Glass className="overflow-hidden border border-border p-4 sm:p-6 md:p-8">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-muted-foreground" style={FF_MONO}>Request flow</p>
             <h3 className="text-xl font-bold text-foreground sm:text-2xl" style={FF_DISPLAY}>{projectTitle} architecture</h3>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[11px] text-emerald-300" style={FF_MONO}>
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-pulse" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-success/20 bg-success/[0.07] px-3 py-1.5 text-[11px] text-success" style={FF_MONO}>
+            <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
             Live system map
           </span>
         </div>
@@ -695,9 +692,9 @@ function InteractiveArchitecture({ projectTitle, projectLayers }: {
                   type="button"
                   onClick={() => setSelectedLayerId(layer.id)}
                   aria-pressed={isSelected}
-                  className={`group flex min-h-[92px] flex-1 items-center gap-3 rounded-xl border p-3 text-left transition-all lg:block lg:min-h-0 lg:p-4 ${isSelected ? `${layer.border} ${layer.surface}` : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.18] hover:bg-white/[0.05]"}`}
+                  className={`group flex min-h-[92px] flex-1 items-center gap-3 rounded-xl border p-3 text-left transition-all lg:block lg:min-h-0 lg:p-4 ${isSelected ? `${layer.border} ${layer.surface}` : "border-border bg-muted hover:border-border hover:bg-muted"}`}
                 >
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${isSelected ? `${layer.border} ${layer.surface}` : "border-white/[0.08] bg-white/[0.04]"}`}>
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${isSelected ? `${layer.border} ${layer.surface}` : "border-border bg-muted"}`}>
                     <LayerIcon size={18} className={isSelected ? layer.color : "text-muted-foreground"} />
                   </span>
                   <span className="min-w-0 lg:mt-3 lg:block">
@@ -706,7 +703,7 @@ function InteractiveArchitecture({ projectTitle, projectLayers }: {
                   </span>
                 </button>
                 {index < ARCHITECTURE_LAYERS.length - 1 ? (
-                  <div className="flex h-5 items-center justify-center text-muted-foreground/40 lg:h-auto lg:w-8">
+                  <div className="flex h-5 items-center justify-center text-muted-foreground lg:h-auto lg:w-8">
                     <ArrowRight size={15} className="rotate-90 lg:rotate-0" />
                   </div>
                 ) : null}
@@ -720,7 +717,7 @@ function InteractiveArchitecture({ projectTitle, projectLayers }: {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="mt-6 grid gap-4 border-t border-white/[0.08] pt-6 lg:grid-cols-[1fr_0.8fr]"
+          className="mt-6 grid gap-4 border-t border-border pt-6 lg:grid-cols-[1fr_0.8fr]"
         >
           <div>
             <div className="mb-4 flex items-center gap-3">
@@ -734,18 +731,18 @@ function InteractiveArchitecture({ projectTitle, projectLayers }: {
             </div>
             <p className="max-w-2xl text-[13.5px] leading-[1.8] text-muted-foreground" style={FF_BODY}>{selectedLayer.description}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[10px] text-muted-foreground" style={FF_MONO}>{selectedLayer.technologies}</span>
+              <span className="rounded-md border border-border bg-muted px-2.5 py-1 text-[10px] text-muted-foreground" style={FF_MONO}>{selectedLayer.technologies}</span>
             </div>
-            <div className="mt-4 overflow-x-auto rounded-xl border border-white/[0.08] bg-[#03050c]/55 p-4">
+            <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-muted p-4">
               <div className="mb-2 text-[10px] uppercase tracking-[0.15em] text-muted-foreground" style={FF_MONO}>Code excerpt</div>
-              <code className="whitespace-nowrap text-[11px] text-cyan-200" style={FF_MONO}>{selectedLayer.code}</code>
+              <code className="whitespace-nowrap text-[11px] text-accent" style={FF_MONO}>{selectedLayer.code}</code>
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-[#03050c]/45 p-4">
+          <div className="rounded-xl border border-border bg-muted p-4">
             <div className="mb-4 flex items-center justify-between">
               <span className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground" style={FF_MONO}>Request preview</span>
-              <span className={`rounded-md px-2 py-1 text-[10px] ${requestState === "error" ? "bg-rose-400/10 text-rose-300" : requestState === "success" ? "bg-emerald-400/10 text-emerald-300" : "bg-white/[0.06] text-muted-foreground"}`} style={FF_MONO}>
+              <span className={`rounded-md px-2 py-1 text-[10px] ${requestState === "error" ? "bg-destructive/10 text-destructive" : requestState === "success" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`} style={FF_MONO}>
                 {requestState === "loading" ? "RUNNING" : requestState === "success" ? "200 OK" : requestState === "error" ? "ERROR" : "READY"}
               </span>
             </div>
@@ -753,8 +750,8 @@ function InteractiveArchitecture({ projectTitle, projectLayers }: {
               <div className="flex items-start justify-between gap-4"><span className="text-muted-foreground">Input</span><span className="text-right text-foreground/80">{selectedLayer.input}</span></div>
               <div className="flex items-start justify-between gap-4"><span className="text-muted-foreground">Output</span><span className="text-right text-foreground/80">{selectedLayer.output}</span></div>
               <div className="flex items-start justify-between gap-4"><span className="text-muted-foreground">Time</span><span className="text-right text-foreground/80">{requestMs === null ? "Not run" : `${requestMs}ms`}</span></div>
-              <p className={`border-t border-white/[0.08] pt-3 leading-relaxed ${requestState === "error" ? "text-rose-300" : requestState === "success" ? "text-emerald-300" : "text-muted-foreground"}`}>{requestSummary}</p>
-              <button type="button" onClick={runArchitectureRequest} disabled={requestState === "loading"} className="mt-1 inline-flex items-center gap-2 rounded-lg border border-indigo-400/30 bg-indigo-400/[0.08] px-3 py-2 text-[11px] font-semibold text-indigo-200 transition-colors hover:bg-indigo-400/[0.16] disabled:cursor-wait disabled:opacity-60" style={FF_MONO}>
+              <p className={`border-t border-border pt-3 leading-relaxed ${requestState === "error" ? "text-destructive" : requestState === "success" ? "text-success" : "text-muted-foreground"}`}>{requestSummary}</p>
+              <button type="button" onClick={runArchitectureRequest} disabled={requestState === "loading"} className="mt-1 inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/[0.08] px-3 py-2 text-[11px] font-semibold text-primary-text transition-colors hover:bg-primary/[0.16] disabled:cursor-wait disabled:opacity-60" style={FF_MONO}>
                 <Terminal size={13} />
                 {requestState === "loading" ? "Running..." : "Run request"}
               </button>
@@ -778,8 +775,8 @@ function ArchitecturePage({ dark, onBack }: { dark: boolean; onBack?: () => void
 
   return (
     <main className={`min-h-screen ${sectionClass}`}>
-      <section className="relative overflow-hidden border-b border-white/[0.08] px-4 pb-16 pt-32 sm:px-6 md:pb-20 md:pt-40">
-        <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)", backgroundSize: "42px 42px" }} aria-hidden="true" />
+      <section className="relative overflow-hidden border-b border-border px-4 pb-16 pt-32 sm:px-6 md:pb-20 md:pt-40">
+        <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)", backgroundSize: "42px 42px" }} aria-hidden="true" />
         <div className="relative mx-auto max-w-[1200px]">
           {onBack ? (
             <button type="button" onClick={onBack} className="mb-10 inline-flex items-center gap-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground" style={FF_DISPLAY}>
@@ -791,7 +788,7 @@ function ArchitecturePage({ dark, onBack }: { dark: boolean; onBack?: () => void
             <Eyebrow text="System map" />
             <h1 className="mb-6 text-4xl font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl md:text-7xl" style={FF_DISPLAY}>
               How this portfolio
-              <span className="block bg-gradient-to-r from-cyan-300 via-indigo-300 to-violet-300 bg-clip-text text-transparent">moves information.</span>
+              <span className="block text-primary-text">moves information.</span>
             </h1>
             <p className="max-w-2xl text-[15px] leading-[1.85] text-muted-foreground sm:text-base" style={FF_BODY}>
               A working map of the application behind this website. Follow one request from the visitor&apos;s browser through the API, application layers, and database before it returns as a rendered page.
@@ -803,18 +800,18 @@ function ArchitecturePage({ dark, onBack }: { dark: boolean; onBack?: () => void
       <section className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 md:py-20">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-indigo-300" style={FF_BODY}>Request lifecycle</p>
+            <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-primary-text" style={FF_BODY}>Request lifecycle</p>
             <h2 className="text-2xl font-bold text-foreground sm:text-3xl" style={FF_DISPLAY}>One request, five responsibilities.</h2>
           </div>
-          <span className="hidden rounded-full border border-white/[0.1] px-3 py-1.5 text-[10px] text-muted-foreground sm:block" style={FF_MONO}>GET /api/portfolio/content</span>
+          <span className="hidden rounded-full border border-border px-3 py-1.5 text-[10px] text-muted-foreground sm:block" style={FF_MONO}>GET /api/portfolio/content</span>
         </div>
 
-        <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.1] bg-white/[0.1] md:grid-cols-5">
+        <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-muted md:grid-cols-5">
           {workflow.map((step, index) => (
-            <div key={step.number} className="relative bg-[#080d1e]/95 p-5 md:min-h-[170px]">
+            <div key={step.number} className="relative bg-card p-5 md:min-h-[170px]">
               <div className="mb-8 flex items-center justify-between">
-                <span className="text-[11px] text-cyan-300" style={FF_MONO}>{step.number}</span>
-                {index < workflow.length - 1 ? <ArrowRight size={14} className="hidden text-muted-foreground/50 md:block" aria-hidden="true" /> : null}
+                <span className="text-[11px] text-accent" style={FF_MONO}>{step.number}</span>
+                {index < workflow.length - 1 ? <ArrowRight size={14} className="hidden text-muted-foreground md:block" aria-hidden="true" /> : null}
               </div>
               <h3 className="mb-2 text-sm font-bold text-foreground" style={FF_DISPLAY}>{step.title}</h3>
               <p className="text-[12px] leading-[1.65] text-muted-foreground" style={FF_BODY}>{step.description}</p>
@@ -876,11 +873,11 @@ function CaseStudy({
                   {project.summary || project.desc}
                 </p>
 
-                <p className="mb-3 text-[11px] uppercase tracking-[0.18em] text-indigo-300" style={FF_BODY}>The Context</p>
+                <p className="mb-3 text-[11px] uppercase tracking-[0.18em] text-primary-text" style={FF_BODY}>The Context</p>
                 <p className="max-w-xl text-[15px] leading-[1.85] text-muted-foreground" style={FF_BODY}>
                   {context}
                 </p>
-                <div className="mt-8 border-l-2 border-indigo-500 pl-5 text-[13px] italic leading-[1.8] text-muted-foreground" style={FF_BODY}>
+                <div className="mt-8 border-l-2 border-primary pl-5 text-[13px] italic leading-[1.8] text-muted-foreground" style={FF_BODY}>
                   “{project.metric || "A focused build designed around a clear user need."}”
                 </div>
               </motion.div>
@@ -904,7 +901,7 @@ function CaseStudy({
                       key={`${image.imageUrl}-${index}`}
                       type="button"
                       onClick={() => setSelectedImageIndex(index)}
-                      className={`flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-white/[0.04] p-1 transition-all ${index === selectedImageIndex ? "border-indigo-400 opacity-100" : "border-white/[0.08] opacity-65 hover:opacity-100"}`}
+                      className={`flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-muted p-1 transition-all ${index === selectedImageIndex ? "border-primary opacity-100" : "border-border opacity-65 hover:opacity-100"}`}
                       aria-label={`Show ${project.title} screenshot ${index + 1}`}
                     >
                       <img src={image.imageUrl} alt="" className="max-h-full max-w-full object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />
@@ -912,7 +909,7 @@ function CaseStudy({
                   ))}
                 </div>
                 <div className="mt-7">
-                  <p className="mb-3 text-[11px] uppercase tracking-[0.18em] text-indigo-300" style={FF_BODY}>Technology Stack</p>
+                  <p className="mb-3 text-[11px] uppercase tracking-[0.18em] text-primary-text" style={FF_BODY}>Technology Stack</p>
                   <div className="flex flex-wrap gap-2">
                     {project.tech.map((t) => <span key={t} className="tech-stack-tag rounded-lg px-2.5 py-1 text-[11px]" style={FF_MONO}>{t}</span>)}
                   </div>
@@ -922,8 +919,8 @@ function CaseStudy({
 
         <div className="mt-16">
           <div className="mb-5 flex items-center gap-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-indigo-300" style={FF_BODY}>Project Story</p>
-            <div className="h-px flex-1 bg-white/[0.08]" />
+            <p className="text-[11px] uppercase tracking-[0.18em] text-primary-text" style={FF_BODY}>Project Story</p>
+            <div className="h-px flex-1 bg-muted" />
           </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
@@ -935,10 +932,10 @@ function CaseStudy({
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.45, delay: i * 0.06 }}
             >
-              <Glass className="p-6 h-full hover:bg-white/[0.04] transition-all">
+              <Glass className="p-6 h-full hover:bg-muted transition-all">
                 <div className="flex items-center gap-2.5 mb-3">
-                  <span className="text-[11px] text-muted-foreground/40" style={FF_MONO}>{step.phase}</span>
-                  <span className="px-2.5 py-0.5 text-[11px] font-bold text-indigo-300 bg-indigo-500/[0.08] border border-indigo-500/20 rounded-full uppercase tracking-wide">
+                  <span className="text-[11px] text-muted-foreground" style={FF_MONO}>{step.phase}</span>
+                  <span className="px-2.5 py-0.5 text-[11px] font-bold text-primary-text bg-primary/[0.08] border border-primary/20 rounded-full uppercase tracking-wide">
                     {step.tag}
                   </span>
                 </div>
@@ -951,12 +948,12 @@ function CaseStudy({
 
         {project.features.length > 0 && <div className="mb-10">
           <div className="mb-5">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-indigo-300" style={FF_BODY}>Core Features</p>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-primary-text" style={FF_BODY}>Core Features</p>
           </div>
           <div className="grid md:grid-cols-2 gap-3">
             {project.features.map((feature) => (
-              <div key={feature} className="flex items-start gap-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 text-[14px] text-muted-foreground" style={FF_BODY}>
-                <CheckCircle size={14} className="text-indigo-400 mt-0.5 shrink-0" />
+              <div key={feature} className="flex items-start gap-2.5 rounded-2xl border border-border bg-muted p-4 text-[14px] text-muted-foreground" style={FF_BODY}>
+                <CheckCircle size={14} className="text-primary-text mt-0.5 shrink-0" />
                 <span>{feature}</span>
               </div>
             ))}
@@ -975,7 +972,7 @@ function CaseStudy({
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 text-[13px] font-semibold bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-xl hover:opacity-90 transition-all"
+              className="inline-flex items-center gap-2 px-5 py-3 text-[13px] font-semibold bg-primary text-primary-foreground rounded-xl hover:opacity-90 transition-all"
               style={FF_DISPLAY}
             >
               <Globe size={14} /> Explore Live
@@ -987,7 +984,7 @@ function CaseStudy({
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 text-[13px] text-muted-foreground border border-white/[0.1] rounded-xl hover:bg-white/[0.05] hover:text-foreground transition-all"
+              className="inline-flex items-center gap-2 px-5 py-3 text-[13px] text-muted-foreground border border-border rounded-xl hover:bg-muted hover:text-foreground transition-all"
               style={FF_DISPLAY}
             >
               <Github size={14} /> GitHub
@@ -1001,7 +998,7 @@ function CaseStudy({
 
 // ─── Experience ───────────────────────────────────────────────────────────────
 function Experience({ dark, experience }: { dark: boolean; experience: PortfolioView["experience"] }) {
-  const sectionClass = dark ? DARK_SECTION : "bg-[#f7f9ff]";
+  const sectionClass = dark ? DARK_SECTION : "bg-background";
 
   return (
     <section id="experience" className={`py-28 md:py-36 ${sectionClass}`}>
@@ -1023,7 +1020,7 @@ function Experience({ dark, experience }: { dark: boolean; experience: Portfolio
         </motion.div>
 
         <div className="relative">
-          <div className="absolute left-[27px] top-8 bottom-8 w-px bg-gradient-to-b from-indigo-500/35 via-violet-500/25 to-transparent hidden md:block" />
+          <div className="absolute left-[27px] top-8 bottom-8 w-px bg-gradient-to-b from-primary/35 via-primary/25 to-transparent hidden md:block" />
 
           <div className="space-y-8">
             {experience.map((exp, i) => (
@@ -1046,7 +1043,7 @@ function Experience({ dark, experience }: { dark: boolean; experience: Portfolio
                 </div>
 
                 {/* Card */}
-                <Glass className="flex-1 p-7 hover:bg-white/[0.05] transition-all">
+                <Glass className="flex-1 p-7 hover:bg-muted transition-all">
                   <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
                     <div>
                       <h3
@@ -1057,7 +1054,7 @@ function Experience({ dark, experience }: { dark: boolean; experience: Portfolio
                       </h3>
                       <div className="flex items-center gap-3 text-[13.5px] text-muted-foreground" style={FF_BODY}>
                         <span className={`font-semibold ${exp.accentColor}`}>{exp.company}</span>
-                        <span className="text-white/20">·</span>
+                        <span className="text-muted-foreground">·</span>
                         <span className="flex items-center gap-1.5">
                           <MapPin size={11} />
                           {exp.location}
@@ -1065,7 +1062,7 @@ function Experience({ dark, experience }: { dark: boolean; experience: Portfolio
                       </div>
                     </div>
                     <span
-                      className="inline-flex items-center px-3 py-1.5 text-[12px] text-muted-foreground border border-white/[0.08] rounded-xl bg-white/[0.03] shrink-0"
+                      className="inline-flex items-center px-3 py-1.5 text-[12px] text-muted-foreground border border-border rounded-xl bg-muted shrink-0"
                       style={FF_MONO}
                     >
                       {exp.period}
@@ -1077,7 +1074,7 @@ function Experience({ dark, experience }: { dark: boolean; experience: Portfolio
                   <ul className="space-y-2.5 mb-5">
                     {exp.bullets.map((b) => (
                       <li key={b} className="flex items-start gap-2.5 text-[13.5px] text-muted-foreground" style={FF_BODY}>
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400/50 mt-[7px] shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary/50 mt-[7px] shrink-0" />
                         {b}
                       </li>
                     ))}
@@ -1087,7 +1084,7 @@ function Experience({ dark, experience }: { dark: boolean; experience: Portfolio
                     {exp.tech.map((t) => (
                       <span
                         key={t}
-                        className="px-2.5 py-1 text-[12px] text-muted-foreground bg-white/[0.04] border border-white/[0.07] rounded-lg"
+                        className="px-2.5 py-1 text-[12px] text-muted-foreground bg-muted border border-border rounded-lg"
                         style={FF_MONO}
                       >
                         {t}
@@ -1136,10 +1133,10 @@ function Education({ dark, education, certs }: { dark: boolean; education: Portf
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.55 }}
           >
-            <Glass className="p-5 sm:p-8 h-full hover:bg-white/[0.05] transition-all">
+            <Glass className="p-5 sm:p-8 h-full hover:bg-muted transition-all">
               <div className="flex items-center gap-3 mb-7">
-                <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-                  <GraduationCap size={20} className="text-blue-400" />
+                <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                  <GraduationCap size={20} className="text-primary-text" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest" style={FF_BODY}>Education</p>
@@ -1150,7 +1147,7 @@ function Education({ dark, education, certs }: { dark: boolean; education: Portf
               {primaryEducation ? (
                 <>
                   <h3 className="text-[20px] sm:text-[22px] font-extrabold text-foreground mb-1 break-words" style={FF_DISPLAY}>{primaryEducation.degree}</h3>
-                  <p className="text-indigo-400 font-semibold text-[14px] mb-1 break-words" style={FF_DISPLAY}>{primaryEducation.university}</p>
+                  <p className="text-primary-text font-semibold text-[14px] mb-1 break-words" style={FF_DISPLAY}>{primaryEducation.university}</p>
                   <p className="text-[12px] text-muted-foreground mb-5 break-words" style={FF_MONO}>{primaryEducation.period}</p>
 
                   <p className="text-[14px] text-muted-foreground leading-[1.75] mb-5 break-words" style={FF_BODY}>
@@ -1160,7 +1157,7 @@ function Education({ dark, education, certs }: { dark: boolean; education: Portf
                   {primaryEducation.focus.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {primaryEducation.focus.map((s) => (
-                        <span key={s} className="px-2.5 py-1 text-[12px] text-blue-300 bg-blue-500/[0.07] border border-blue-500/20 rounded-lg break-words" style={FF_MONO}>{s}</span>
+                        <span key={s} className="px-2.5 py-1 text-[12px] text-primary-text bg-primary/[0.07] border border-primary/20 rounded-lg break-words" style={FF_MONO}>{s}</span>
                       ))}
                     </div>
                   )}
@@ -1168,7 +1165,7 @@ function Education({ dark, education, certs }: { dark: boolean; education: Portf
               ) : (
                 <>
                   <h3 className="text-[20px] sm:text-[22px] font-extrabold text-foreground mb-1 break-words" style={FF_DISPLAY}>[YOUR DEGREE]</h3>
-                  <p className="text-indigo-400 font-semibold text-[14px] mb-1 break-words" style={FF_DISPLAY}>[YOUR UNIVERSITY]</p>
+                  <p className="text-primary-text font-semibold text-[14px] mb-1 break-words" style={FF_DISPLAY}>[YOUR UNIVERSITY]</p>
                   <p className="text-[12px] text-muted-foreground mb-5 break-words" style={FF_MONO}>[YOUR DATES]</p>
 
                   <p className="text-[14px] text-muted-foreground leading-[1.75] mb-5 break-words" style={FF_BODY}>
@@ -1177,7 +1174,7 @@ function Education({ dark, education, certs }: { dark: boolean; education: Portf
 
                   <div className="flex flex-wrap gap-2">
                     {["[YOUR FOCUS 1]", "[YOUR FOCUS 2]", "[YOUR FOCUS 3]"].map((s) => (
-                      <span key={s} className="px-2.5 py-1 text-[12px] text-blue-300 bg-blue-500/[0.07] border border-blue-500/20 rounded-lg break-words" style={FF_MONO}>{s}</span>
+                      <span key={s} className="px-2.5 py-1 text-[12px] text-primary-text bg-primary/[0.07] border border-primary/20 rounded-lg break-words" style={FF_MONO}>{s}</span>
                     ))}
                   </div>
                 </>
@@ -1192,10 +1189,10 @@ function Education({ dark, education, certs }: { dark: boolean; education: Portf
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.55 }}
           >
-            <Glass className="p-5 sm:p-8 h-full hover:bg-white/[0.05] transition-all">
+            <Glass className="p-5 sm:p-8 h-full hover:bg-muted transition-all">
               <div className="flex items-center gap-3 mb-7">
-                <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
-                  <Award size={20} className="text-amber-400" />
+                <div className="w-12 h-12 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
+                  <Award size={20} className="text-accent" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest" style={FF_BODY}>Certifications</p>
@@ -1207,7 +1204,7 @@ function Education({ dark, education, certs }: { dark: boolean; education: Portf
                 {certs.length > 0 ? certs.map((cert) => (
                   <div
                     key={cert.title}
-                    className="flex flex-col gap-3 p-4 bg-white/[0.02] border border-white/[0.06] rounded-xl hover:border-white/[0.1] hover:bg-white/[0.04] transition-all sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 p-4 bg-muted border border-border rounded-xl hover:border-border hover:bg-muted transition-all sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center border shrink-0 ${cert.color}`}>
@@ -1221,7 +1218,7 @@ function Education({ dark, education, certs }: { dark: boolean; education: Portf
                     <span className="text-[12px] text-muted-foreground shrink-0" style={FF_MONO}>{cert.year}</span>
                   </div>
                 )) : (
-                  <div className="p-4 border border-dashed border-white/10 rounded-xl text-sm text-muted-foreground" style={FF_BODY}>
+                  <div className="p-4 border border-dashed border-border rounded-xl text-sm text-muted-foreground" style={FF_BODY}>
                     No certifications added yet.
                   </div>
                 )}
@@ -1236,7 +1233,7 @@ function Education({ dark, education, certs }: { dark: boolean; education: Portf
 
 // ─── Tech Stack ───────────────────────────────────────────────────────────────
 function TechStack({ dark, techGrid }: { dark: boolean; techGrid: PortfolioView["techGrid"] }) {
-  const sectionClass = dark ? DARK_SECTION : "bg-[#020817]";
+  const sectionClass = dark ? DARK_SECTION : "bg-background";
   const entries = Object.entries(techGrid);
 
   return (
@@ -1272,10 +1269,10 @@ function TechStack({ dark, techGrid }: { dark: boolean; techGrid: PortfolioView[
                   return (
                   <li
                     key={item.name}
-                    className={`group flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.02] px-3.5 py-2.5 text-[17px] ${dark ? "text-white/90" : "text-slate-900"} transition-all duration-200 hover:border-indigo-400/30 hover:bg-white/[0.06] hover:shadow-[0_0_30px_rgba(99,102,241,0.12)] hover:backdrop-blur-sm md:text-[19px]`}
+                    className={`group flex items-center gap-3.5 rounded-2xl border border-border bg-muted px-3.5 py-2.5 text-[17px] text-foreground transition-all duration-200 hover:border-primary/30 hover:bg-muted hover:shadow-sm hover:backdrop-blur-sm md:text-[19px]`}
                     style={FF_DISPLAY}
                   >
-                    {iconName?.includes(":") ? <IconifyIcon icon={iconName} width={28} height={28} color="#a5b4fc" aria-hidden="true" className="shrink-0" /> : <Icon size={28} className="shrink-0 text-white/60" />}
+                    {iconName?.includes(":") ? <IconifyIcon icon={iconName} width={28} height={28} color="currentColor" aria-hidden="true" className="shrink-0" /> : <Icon size={28} className="shrink-0 text-muted-foreground" />}
                     <span className="min-w-0 flex-1">{item.name}</span>
                   </li>
                   );
@@ -1311,7 +1308,7 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
   };
 
   const inputCls =
-    "w-full px-4 py-3 text-[14px] bg-white/[0.04] border border-white/20 rounded-xl text-foreground placeholder:text-muted-foreground/50 shadow-sm shadow-black/10 focus:outline-none focus:border-indigo-400/70 focus:ring-2 focus:ring-indigo-500/20 transition-all";
+    "w-full px-4 py-3 text-[14px] bg-input-background border border-input rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/70 focus:ring-2 focus:ring-primary/20 transition-all";
 
   const emailVal = profile?.email || "yemyatmin192@gmail.com";
   const linkedinVal = profile?.linkedinUrl || "https://www.linkedin.com/in/ye-myat-min-5904b91ba";
@@ -1326,7 +1323,7 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
   ];
 
   return (
-    <section id="contact" className={`py-28 md:py-36 ${dark ? DARK_SECTION : "bg-[#f7f9ff]"}`}>
+    <section id="contact" className={`py-28 md:py-36 ${dark ? DARK_SECTION : "bg-background"}`}>
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -1368,13 +1365,13 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
               <div className="space-y-4 mb-8 flex-1">
                 {contactItems.map((c) => (
                   <div key={c.label} className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary-text shrink-0">
                       {c.icon}
                     </div>
                     <div>
                       <p className="text-[11px] text-muted-foreground mb-0.5 uppercase tracking-wider" style={FF_BODY}>{c.label}</p>
                       {c.href ? (
-                        <a href={c.href} className="text-[13.5px] text-foreground hover:text-indigo-400 transition-colors font-medium" style={FF_BODY}>
+                        <a href={c.href} className="text-[13.5px] text-foreground hover:text-primary-text transition-colors font-medium" style={FF_BODY}>
                           {c.value}
                         </a>
                       ) : (
@@ -1386,10 +1383,10 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
               </div>
 
               {/* Availability card */}
-              <div className="p-4 bg-emerald-500/[0.06] border border-emerald-500/20 rounded-xl">
+              <div className="p-4 bg-success/[0.06] border border-success/20 rounded-xl">
                 <div className="flex items-center gap-2 mb-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-[13px] font-semibold text-emerald-400" style={FF_DISPLAY}>
+                  <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+                  <span className="text-[13px] font-semibold text-success" style={FF_DISPLAY}>
                     Available for Work
                   </span>
                 </div>
@@ -1410,8 +1407,8 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
             <Glass className="p-5 sm:p-8">
               {status === "sent" ? (
                 <div className="flex flex-col items-center justify-center py-14 text-center">
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
-                    <CheckCircle size={28} className="text-emerald-400" />
+                  <div className="w-16 h-16 rounded-2xl bg-success/10 border border-success/20 flex items-center justify-center mb-4">
+                    <CheckCircle size={28} className="text-success" />
                   </div>
                   <h3 className="text-[20px] font-extrabold text-foreground mb-2" style={FF_DISPLAY}>Message Sent!</h3>
                   <p className="text-[14px] text-muted-foreground" style={FF_BODY}>
@@ -1419,7 +1416,7 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
                   </p>
                   <button
                     onClick={() => setStatus("idle")}
-                    className="mt-6 px-5 py-2.5 text-[13px] text-indigo-400 border border-indigo-500/30 rounded-xl hover:bg-indigo-500/[0.07] transition-all"
+                    className="mt-6 px-5 py-2.5 text-[13px] text-primary-text border border-primary/30 rounded-xl hover:bg-primary/[0.07] transition-all"
                     style={FF_DISPLAY}
                   >
                     Send another message
@@ -1428,7 +1425,7 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
               ) : (
                 <form onSubmit={submit} className="space-y-4">
                   {status === "error" && (
-                    <p role="alert" className="text-sm text-red-400">Unable to send your message. Please try again.</p>
+                    <p role="alert" className="text-sm text-destructive">Unable to send your message. Please try again.</p>
                   )}
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div >
@@ -1485,12 +1482,12 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
                   <button
                     type="submit"
                     disabled={status === "sending"}
-                    className="w-full inline-flex items-center justify-center gap-2.5 py-4 bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-500 text-white rounded-xl font-bold hover:opacity-90 disabled:opacity-60 transition-all shadow-xl shadow-indigo-500/25 text-[15px]"
+                    className="w-full inline-flex items-center justify-center gap-2.5 py-4 bg-primary text-primary-foreground rounded-xl font-bold hover:opacity-90 disabled:opacity-60 transition-all shadow-sm text-[15px]"
                     style={FF_DISPLAY}
                   >
                     {status === "sending" ? (
                       <>
-                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span className="w-4 h-4 border-2 border-border border-t-primary-foreground rounded-full animate-spin" />
                         Sending…
                       </>
                     ) : (
@@ -1527,7 +1524,7 @@ function Footer({ profile }: { profile?: ApiProfile | null }) {
   ].filter((social) => social.href && social.href !== "#");
 
   return (
-    <footer className="border-t border-white/[0.06] bg-background">
+    <footer className="border-t border-border bg-background">
       <div className="max-w-[1200px] mx-auto px-6 py-12">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <button
@@ -1535,7 +1532,7 @@ function Footer({ profile }: { profile?: ApiProfile | null }) {
             className="text-[15px] font-bold"
             style={FF_DISPLAY}
           >
-            <span className="bg-gradient-to-r from-indigo-400 via-violet-400 to-cyan-400 bg-clip-text text-transparent">
+            <span className="text-primary-text">
               {profile?.fullName ? `[${profile.fullName.toUpperCase()}]` : "[YOUR NAME]"}
             </span>
           </button>
@@ -1545,7 +1542,7 @@ function Footer({ profile }: { profile?: ApiProfile | null }) {
               <button
                 key={id}
                 onClick={() => go(id)}
-                className="px-3 py-1.5 text-[13px] text-muted-foreground hover:text-foreground rounded-lg hover:bg-white/[0.04] transition-all"
+                className="px-3 py-1.5 text-[13px] text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-all"
                 style={FF_BODY}
               >
                 {label}
@@ -1561,7 +1558,7 @@ function Footer({ profile }: { profile?: ApiProfile | null }) {
                 aria-label={s.label}
                 target={s.href.startsWith("http") ? "_blank" : undefined}
                 rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="p-2.5 text-muted-foreground hover:text-foreground rounded-xl hover:bg-white/[0.05] transition-all"
+                className="p-2.5 text-muted-foreground hover:text-foreground rounded-xl hover:bg-muted transition-all"
               >
                 {s.icon}
               </a>
@@ -1569,7 +1566,7 @@ function Footer({ profile }: { profile?: ApiProfile | null }) {
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-white/[0.05] flex flex-col md:flex-row items-center justify-between gap-3 text-[12px] text-muted-foreground/45">
+        <div className="mt-8 pt-6 border-t border-border flex flex-col md:flex-row items-center justify-between gap-3 text-[12px] text-muted-foreground">
           <p style={FF_BODY}>© 2026 {profile?.fullName ?? "[YOUR NAME]"}. All rights reserved.</p>
           <p style={FF_MONO}>React · TypeScript · Tailwind CSS · Vite</p>
         </div>
@@ -1580,11 +1577,12 @@ function Footer({ profile }: { profile?: ApiProfile | null }) {
 
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
   const [portfolio, setPortfolio] = useState<PortfolioView | null>(null);
   const [selectedProjectIndex, setSelectedProjectIndex] = useState(0);
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadingComplete, setLoadingComplete] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -1629,36 +1627,16 @@ export default function App() {
     return <AdminDashboard />;
   }
 
-  if (loadError) return <main className="min-h-screen grid place-items-center bg-background text-foreground px-6"><p>{loadError} Start the backend and try again.</p></main>;
-  // if (!portfolio) return <main className="min-h-screen grid place-items-center bg-background text-foreground"><p>Loading portfolio…</p></main>;
+  if (currentPath === "/loading-preview") {
+    return <LoadingScreen onBack={() => navigateHome()} onComplete={() => {
+      setLoadingComplete(true);
+      navigateHome();
+    }} />;
+  }
 
-  if (!portfolio) {
-    return (
-      <main className="relative grid min-h-screen place-items-center overflow-hidden bg-black px-6 text-slate-400">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(28,42,92,0.16),transparent_42%)]" />
-        <div className="relative flex -translate-y-2 flex-col items-center">
-          <motion.div
-            className="relative h-48 w-48 sm:h-56 sm:w-56"
-            animate={{ rotate: [0, 360], scale: [1, 1.04, 0.98, 1] }}
-            transition={{ rotate: { duration: 8, repeat: Infinity, ease: "linear" }, scale: { duration: 3.5, repeat: Infinity, ease: "easeInOut" } }}
-          >
-            <motion.div
-              className="absolute inset-5 bg-[radial-gradient(circle_at_35%_25%,rgba(43,197,255,0.95),rgba(36,78,177,0.72)_42%,rgba(91,28,177,0.82)_75%,rgba(12,8,36,0.95))] shadow-[0_0_22px_rgba(33,145,255,0.7),0_0_70px_rgba(79,35,218,0.48)]"
-              animate={{ borderRadius: ["44% 56% 62% 38% / 42% 38% 62% 58%", "62% 38% 44% 56% / 55% 62% 38% 45%", "38% 62% 55% 45% / 62% 45% 55% 38%", "44% 56% 62% 38% / 42% 38% 62% 58%"] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <div className="absolute inset-11 rounded-full bg-black/35 blur-xl" />
-          </motion.div>
-          <motion.p
-            className="mt-2 font-sans text-2xl font-semibold tracking-tight text-slate-500"
-            animate={{ opacity: [0.45, 0.9, 0.45] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          >
-            Loading<span className="inline-block w-8 text-left">...</span>
-          </motion.p>
-        </div>
-      </main>
-    );
+  if (loadError) return <main className="min-h-screen grid place-items-center bg-background text-foreground px-6"><p>{loadError} Start the backend and try again.</p></main>;
+  if (!portfolio || !loadingComplete) {
+    return <LoadingScreen ready={Boolean(portfolio)} onComplete={() => setLoadingComplete(true)} />;
   }
 
   if (caseStudyMatch) {

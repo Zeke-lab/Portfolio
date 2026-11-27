@@ -1,5 +1,11 @@
 # Portfolio Task List
 
+- [x] Tie the loader completion to the real portfolio fetch: reach UI, show Ready, and fade out before opening the page.
+
+- [x] Replace the morphing loader with the theme-aware Request Journey design and make light mode the default.
+- [x] Synchronize loading-screen box brightness with the traveling circle's arrival, matching the approved animation preview.
+- [x] Keep the requested circle animation visible in browsers reporting reduced motion and add `/loading-preview` for replay. Remove Play/Pause controls as requested; the loader runs automatically.
+
 ## Current status
 
 The project foundation is in place.
@@ -105,7 +111,7 @@ Start this only after Phase 1 content is approved and stable.
 Configure production environment variables and CORS, then deploy and verify the Render API and Supabase-backed production flow.
 
 ## Do it later
-- [ ] at contact page, select topic dropdown will be match with the other ui theme.
+- [x] Match contact topic dropdown and options to the shared dark/light theme.
 - [ ] analysis all animation and make sure to get good animation.
 - [x] for the responsive layout, tablet, desktop, and mobile views have been reviewed; no horizontal overflow was found.
 - [x] for education location, the institution field already contains the location, so a separate education location field is not needed.
@@ -113,3 +119,5 @@ Configure production environment variables and CORS, then deploy and verify the 
 
 
 
+
+- [x] Apply the approved reference-board themes: Geist typography, dark slate/cyan, pale-blue/royal-blue light mode, and shared controls. Update the design declarations.

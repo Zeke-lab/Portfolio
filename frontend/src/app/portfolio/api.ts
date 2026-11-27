@@ -58,10 +58,10 @@ type ApiCertification = { title: string; issuer: string; year: string | null };
 type ApiContent = { profile?: ApiProfile | null; projects: ApiProject[]; skills: ApiSkill[]; experience: ApiExperience[]; education: ApiEducation[]; certifications: ApiCertification[] };
 
 const COLORS = [
-  { dot: "bg-blue-400", border: "border-blue-500/20 hover:border-blue-500/40", color: "text-blue-400" },
-  { dot: "bg-violet-400", border: "border-violet-500/20 hover:border-violet-500/40", color: "text-violet-400" },
-  { dot: "bg-emerald-400", border: "border-emerald-500/20 hover:border-emerald-500/40", color: "text-emerald-400" },
-  { dot: "bg-orange-400", border: "border-orange-500/20 hover:border-orange-500/40", color: "text-orange-400" },
+  { dot: "bg-primary", border: "border-primary/20 hover:border-primary/40", color: "text-primary-text" },
+  { dot: "bg-primary", border: "border-primary/20 hover:border-primary/40", color: "text-primary-text" },
+  { dot: "bg-success", border: "border-success/20 hover:border-success/40", color: "text-success" },
+  { dot: "bg-accent", border: "border-accent/20 hover:border-accent/40", color: "text-accent" },
 ];
 const IMAGES = [
   "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&h=560&fit=crop&auto=format",
@@ -170,9 +170,9 @@ export async function fetchPortfolioContent(): Promise<PortfolioView> {
       repoUrl: project.repoUrl,
       tech: project.technologies.map((technology) => technology.name),      features: project.caseStudy?.features?.map((feature) => feature.title).filter(Boolean) ?? [],
       img: isUsableAssetUrl(project.imageUrl) ? project.imageUrl! : IMAGES[index % IMAGES.length],
-      accentFrom: "from-indigo-500",
-      accentTo: "to-cyan-500",
-      badge: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
+      accentFrom: "from-primary",
+      accentTo: "to-accent",
+      badge: "text-primary-text bg-primary/10 border-primary/20",
       metric: project.caseStudy?.results ?? "Featured Project",
       gallery: (project.gallery ?? []).filter((image) => isUsableAssetUrl(image.imageUrl)),
       caseStudy: project.caseStudy ? [
@@ -187,9 +187,9 @@ export async function fetchPortfolioContent(): Promise<PortfolioView> {
       architectureLayers: project.architectureLayers ?? [],
     })),
     experience: content.experience.map((item, index) => ({
-      company: item.company, logo: item.company.charAt(0), logoClass: index % 2 ? "bg-indigo-600 text-white" : "bg-white text-black",
+      company: item.company, logo: item.company.charAt(0), logoClass: index % 2 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground",
       role: item.role, period: formatPeriod(item.startDate, item.endDate), location: item.location ?? "Remote", desc: item.description,
-      bullets: item.bullets.map((bullet) => bullet.text), tech: [], accentColor: "text-indigo-400", lineColor: "bg-indigo-400/30",
+      bullets: item.bullets.map((bullet) => bullet.text), tech: [], accentColor: "text-primary-text", lineColor: "bg-primary/30",
     })),
     education: content.education.map((item) => ({
       degree: item.degree ?? "Academic background",
@@ -206,6 +206,6 @@ export async function fetchPortfolioContent(): Promise<PortfolioView> {
         .filter((skill) => skill.category === category)
         .map((skill) => ({ name: skill.name, icon: skill.icon ?? null })),
     }])),
-    certs: content.certifications.map((certification, index) => ({ ...certification, year: certification.year ?? "", color: `${COLORS[index % COLORS.length].color} bg-white/[0.04] border-white/[0.1]` })),
+    certs: content.certifications.map((certification, index) => ({ ...certification, year: certification.year ?? "", color: `${COLORS[index % COLORS.length].color} bg-muted border-border` })),
   };
 }

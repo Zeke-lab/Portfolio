@@ -49,6 +49,15 @@ workflow.
 The existing UI design and component structure should be preserved
 unless a deliberate redesign is requested.
 
+The owner has requested the reference-board theme: dark slate surfaces with
+cyan/blue accents, and pale-blue light surfaces with royal-blue accents.
+Typography uses Geist and JetBrains Mono. The current design declaration is
+`guidelines/Guidelines.md`; shared theme tokens are in
+`frontend/src/styles/theme.css`. Preserve this approved direction in future
+changes. The full portfolio architecture lives on `/architecture`, with a
+compact link on the homepage.
+
+
 ## Backend
 
 -   Node.js
