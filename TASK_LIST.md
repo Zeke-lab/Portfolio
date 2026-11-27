@@ -108,7 +108,7 @@ Start this only after Phase 1 content is approved and stable.
 
 ## Recommended next task
 
-Configure production environment variables and CORS, then deploy and verify the Render API and Supabase-backed production flow.
+Verify production deep links, then check the deployed contact form, admin authentication, and mobile/accessibility behavior after the latest theme changes.
 
 ## Do it later
 - [x] Match contact topic dropdown and options to the shared dark/light theme.
