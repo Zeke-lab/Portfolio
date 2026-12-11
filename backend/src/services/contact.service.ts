@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getContactRepository } from "../repositories/contact.repository.js";
+import { notifyContactMessage } from "./contact-email.service.js";
 
 const contactRepository = getContactRepository();
 
@@ -12,5 +13,7 @@ export const contactMessageSchema = z.object({
 
 export async function createContactMessage(input: unknown) {
   const message = contactMessageSchema.parse(input);
-  return contactRepository.create(message);
+  const saved = await contactRepository.create(message);
+  await notifyContactMessage(saved);
+  return saved;
 }

@@ -1,5 +1,10 @@
 # Portfolio Task List
 
+- [x] Add a navbar-name shortcut: five clicks with no more than 800ms between clicks open `/admin`; normal clicks still navigate home.
+
+- [x] Add contact email notification support after database storage, with sender Reply-To and failure isolation.
+- [ ] Activate Resend credentials and authorized sender on Render, deploy, and verify inbox delivery and Reply-To with a real submission.
+
 - [x] Tie the loader completion to the real portfolio fetch: reach UI, show Ready, and fade out before opening the page.
 
 - [x] Replace the morphing loader with the theme-aware Request Journey design and make light mode the default.
@@ -22,16 +27,16 @@ The project foundation is in place.
 - [x] The backend compiles successfully after the Prisma integration.
 - [x] The frontend fetches portfolio section data from the public API and includes loading/error states.
 - [x] The frontend production build passes after API integration.
-- [x] The site still contains personal-content placeholders.
+- [x] Approved personal content has replaced the public portfolio placeholders.
 - [x] The frontend portfolio sections no longer use local `content.ts` data.
-- [x] The contact form currently simulates success; it does not send or store messages.
+- [x] The contact form uses the backend endpoint to store messages; deployed verification remains pending.
 - [x] An admin dashboard and JWT authentication are implemented for portfolio content management.
 
 ## Phase 1 — Populate the public portfolio
 
 Do these one section at a time, then run the frontend build after each task.
 
-- [x] **Hero:** replace name, headline, short introduction, availability, email, and primary call-to-action links. Resume link remains pending until after deployment.
+- [x] **Hero:** replace name, headline, short introduction, availability, email, and primary call-to-action links; connect the generated resume download.
 - [x] **About:** add your real biography, strengths, location, and professional focus.
 - [x] **Skills and tech stack:** list only technologies you can confidently discuss; organize them by category.
 - [x] **Projects:** replace the four project placeholders with real titles, summaries, technology tags, images, live links, repository links, and measurable outcomes.
@@ -82,6 +87,8 @@ Start this only after Phase 1 content is approved and stable.
 - [x] Add per-project interactive architecture toggle, dashboard layer editor, database persistence, and public architecture rendering.
 
 ### Remaining work
+- [x] Reset the existing admin password using the hashing script. Database readiness check confirms one admin with a hashed password; the owner confirmed local login works.
+- [ ] Finish production admin security rollout: verify a strong production JWT secret, deploy the prepared authentication changes, and verify production login/logout and protected routes. Production authentication has not yet been verified after the password reset.
 - [x] Add a location field to admin education form. Education location is already included in the institution information, so a separate field is not needed.
 - [x] Replace the browser-native month picker with a custom styled month picker for consistent dark theme. Kept the existing month input because the current behavior is acceptable.
 - [x] Replace placeholder public portfolio content with approved personal data for every section.
@@ -90,7 +97,6 @@ Start this only after Phase 1 content is approved and stable.
 - [ ] Final QA for accessibility, mobile layout, and links before launch.
 - [x] Keep Skills and Tech Stack as one public technical-skills section: the `TechStack` component displays skill categories and technologies from the database.
 - [x] Edit the project card and education section according to senior developer feedback.
-- [ ] Final QA for accessibility, mobile layout, and links before launch. Mobile responsiveness remains to be checked.
 
 
 
@@ -108,7 +114,7 @@ Start this only after Phase 1 content is approved and stable.
 
 ## Recommended next task
 
-Verify production deep links, then check the deployed contact form, admin authentication, and mobile/accessibility behavior after the latest theme changes.
+Finish the production authentication rollout and verify login first. Then check production deep links, contact submissions, resume download, and mobile/accessibility behavior after the latest theme changes.
 
 ## Do it later
 - [x] Match contact topic dropdown and options to the shared dark/light theme.

@@ -1,0 +1,7 @@
+simulation: contact-email
+routing: path
+mocks:
+  - name: Resend
+    routeKey: resend
+    origin: api.resend.com
+    path: postman/mocks/resend/config.yaml

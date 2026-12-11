@@ -1,4 +1,5 @@
 import { db } from "../db/client.js";
+import { verifyPassword } from "../security/password.js";
 import type {
   CertificationInput,
   EducationInput,
@@ -7,9 +8,6 @@ import type {
   ProjectInput,
   SkillInput,
 } from "../validators/admin.schemas.js";
-
-const DEFAULT_ADMIN_EMAIL = "admin@portfolio.local";
-const DEFAULT_ADMIN_PASSWORD = "admin123";
 
 function slugifyProjectTitle(title: string) {
   const sanitized = title
@@ -37,36 +35,8 @@ function hasCaseStudyContent(caseStudy?: ProjectInput["caseStudy"]) {
 
 export async function resolveAdminUser(email: string, password: string) {
   const existingUser = await db.user.findUnique({ where: { email } });
-
-  if (existingUser) {
-    if (existingUser.password === password) return existingUser;
-
-    if (email === DEFAULT_ADMIN_EMAIL && password === DEFAULT_ADMIN_PASSWORD) {
-      return db.user.update({
-        where: { email },
-        data: {
-          name: existingUser.name || "Portfolio Admin",
-          password: DEFAULT_ADMIN_PASSWORD,
-          role: "admin",
-        },
-      });
-    }
-
-    return null;
-  }
-
-  if (email !== DEFAULT_ADMIN_EMAIL || password !== DEFAULT_ADMIN_PASSWORD) {
-    return null;
-  }
-
-  return db.user.create({
-    data: {
-      email: DEFAULT_ADMIN_EMAIL,
-      name: "Portfolio Admin",
-      password: DEFAULT_ADMIN_PASSWORD,
-      role: "admin",
-    },
-  });
+  const valid = await verifyPassword(password, existingUser?.password ?? "");
+  return valid && existingUser?.role === "admin" ? existingUser : null;
 }
 
 export async function createProfile(payload: ProfileInput) {

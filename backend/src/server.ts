@@ -5,8 +5,10 @@ import { ZodError } from "zod";
 import { adminRouter } from "./api/admin.routes.js";
 import { contactRouter } from "./api/contact.routes.js";
 import { portfolioRouter } from "./api/portfolio.routes.js";
+import { getJwtSecret } from "./middleware/auth.js";
 
 dotenv.config();
+getJwtSecret();
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);

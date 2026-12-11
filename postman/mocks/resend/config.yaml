@@ -1,0 +1,11 @@
+version: 1
+id: 199ac402-7101-4965-9627-1d09b2b10ff9
+name: resend-contact
+slug: resend-contact
+protocol: http
+port: 4500
+interceptRequests: true
+scenarios:
+  - name: default
+    path: ./default.js
+    default: true

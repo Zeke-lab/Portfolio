@@ -1,0 +1,10 @@
+contract: https://resend.com/docs/api-reference/emails/send-email
+scope: Only POST /emails, plain text owner notification and Reply-To.
+assumptions:
+  - Local mock generated from the documented contract subset; published-owner mock search skipped because no authenticated Postman workspace was established.
+  - Provider acceptance is not proof of delivery to an inbox.
+verification:
+  - Run contact-email tests with CONTACT_SIMULATION_URL=http://localhost:4018/resend to exercise HTTP acceptance and 500 rejection.
+  - Database operations in tests are mocked; no Supabase writes or real emails.
+remaining:
+  - Configure real sender and key, deploy, and verify actual delivery and reply address.

@@ -27,24 +27,32 @@ export default function AdminDashboard() {
 
           <form onSubmit={state.handleLogin} className="space-y-4">
             <div>
-              <label className="mb-2 block text-sm text-muted-foreground">Email</label>
+              <label htmlFor="admin-email" className="mb-2 block text-sm text-muted-foreground">Email</label>
               <input
+                id="admin-email"
+                type="email"
+                autoComplete="username"
+                required
                 value={state.email}
                 onChange={(event) => state.setEmail(event.target.value)}
                 className="w-full rounded-xl border border-border bg-input-background px-3 py-2.5 text-foreground outline-none ring-0 placeholder:text-muted-foreground"
-                placeholder="admin@portfolio.local"
+                placeholder="Your admin email"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm text-muted-foreground">Password</label>
+              <label htmlFor="admin-password" className="mb-2 block text-sm text-muted-foreground">Password</label>
               <div className="relative">
                 <input
+                  id="admin-password"
+                  autoComplete="current-password"
+                  required
+                  maxLength={256}
                   type={state.showPassword ? "text" : "password"}
                   value={state.password}
                   onChange={(event) => state.setPassword(event.target.value)}
                   className="w-full rounded-xl border border-border bg-input-background px-3 py-2.5 pr-10 text-foreground outline-none ring-0 placeholder:text-muted-foreground"
-                  placeholder="admin123"
+                  placeholder="Your password"
                 />
                 <button
                   type="button"

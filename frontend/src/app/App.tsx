@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { motion } from "motion/react";
 import {
@@ -147,6 +147,19 @@ const ARCHITECTURE_LAYERS = [
 function Nav({ dark, setDark, profile, onNavigateHome, onNavigateArchitecture, onDownloadResume }: { dark: boolean; setDark: (v: boolean) => void; profile?: ApiProfile | null; onNavigateHome?: (id: string) => void; onNavigateArchitecture?: () => void; onDownloadResume?: () => void }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const nameClicks = useRef({ count: 0, lastClick: 0 });
+
+  const handleNameClick = () => {
+    const now = performance.now();
+    const count = now - nameClicks.current.lastClick <= 800 ? nameClicks.current.count + 1 : 1;
+    nameClicks.current = { count, lastClick: now };
+    if (count === 5) {
+      nameClicks.current = { count: 0, lastClick: 0 };
+      window.location.assign("/admin");
+      return;
+    }
+    navGo("home");
+  };
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 30);
@@ -187,7 +200,7 @@ function Nav({ dark, setDark, profile, onNavigateHome, onNavigateArchitecture, o
     >
       <div className="max-w-[1260px] mx-auto px-4 sm:px-6 h-[62px] flex items-center justify-between gap-4 sm:gap-8">
         {/* Logo */}
-        <button onClick={() => navGo("home")} className="min-w-0 max-w-[calc(100vw-76px)] shrink truncate text-left text-[15px] font-bold" style={FF_DISPLAY}>
+        <button onClick={handleNameClick} className="min-w-0 max-w-[calc(100vw-76px)] shrink truncate text-left text-[15px] font-bold" style={FF_DISPLAY}>
           <span className="block truncate text-primary-text">
             {profile?.fullName || "Ye Myat Min"}
           </span>
@@ -1290,6 +1303,7 @@ function TechStack({ dark, techGrid }: { dark: boolean; techGrid: PortfolioView[
 function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null }) {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [submitError, setSubmitError] = useState("");
 
   const upd = (k: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -1297,12 +1311,19 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError("");
+    if (form.name.trim().length < 2 || form.message.trim().length < 10) {
+      setSubmitError(form.name.trim().length < 2 ? "Please enter a name with at least 2 characters." : "Please write a message with at least 10 characters.");
+      setStatus("error");
+      return;
+    }
     setStatus("sending");
     try {
       await submitContactMessage(form);
       setStatus("sent");
       setForm({ name: "", email: "", subject: "", message: "" });
-    } catch {
+    } catch (error: unknown) {
+      setSubmitError(error instanceof Error ? error.message : "Unable to send your message. Please try again.");
       setStatus("error");
     }
   };
@@ -1425,7 +1446,7 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
               ) : (
                 <form onSubmit={submit} className="space-y-4">
                   {status === "error" && (
-                    <p role="alert" className="text-sm text-destructive">Unable to send your message. Please try again.</p>
+                    <p role="alert" className="text-sm text-destructive">{submitError}</p>
                   )}
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div >
@@ -1433,7 +1454,7 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
                         Full Name
                       </label>
                       <input
-                        id="name" type="text" required placeholder="[YOUR NAME]"
+                        id="name" type="text" required minLength={2} maxLength={100} placeholder="[YOUR NAME]"
                         value={form.name} onChange={upd("name")}
                         className={inputCls} style={FF_BODY}
                       />
@@ -1443,7 +1464,7 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
                         Email
                       </label>
                       <input
-                        id="email" type="email" required placeholder="yemyatmin192@gmail.com"
+                        id="email" type="email" required maxLength={254} placeholder="yemyatmin192@gmail.com"
                         value={form.email} onChange={upd("email")}
                         className={inputCls} style={FF_BODY}
                       />
@@ -1472,11 +1493,12 @@ function Contact({ dark, profile }: { dark: boolean; profile?: ApiProfile | null
                       Message
                     </label>
                     <textarea
-                      id="message" required rows={5}
+                      id="message" required minLength={10} maxLength={5000} rows={5} aria-describedby="message-help"
                       placeholder="Tell me about your project, role, or what you have in mind…"
                       value={form.message} onChange={upd("message")}
                       className={`${inputCls} resize-none`} style={FF_BODY}
                     />
+                    <p id="message-help" className="mt-2 text-xs text-muted-foreground">Please use 10–5,000 characters.</p>
                   </div>
 
                   <button

@@ -102,8 +102,8 @@ function toMonthValue(value?: string) {
 }
 
 export function useAdminDashboard() {
-  const [email, setEmail] = useState("admin@portfolio.local");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [token, setToken] = useState<string | null>(localStorage.getItem("portfolio-admin-token"));
   const [user, setUser] = useState<AdminUser | null>(null);

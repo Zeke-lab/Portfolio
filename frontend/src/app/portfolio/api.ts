@@ -118,6 +118,16 @@ export async function submitContactMessage(message: ContactMessageInput) {
   });
 
   if (!response.ok) {
+    const body = await response.json().catch(() => null) as {
+      error?: string;
+      issues?: { fieldErrors?: Record<string, string[]> };
+    } | null;
+    if (response.status === 400 && body?.issues?.fieldErrors) {
+      const details = Object.entries(body.issues.fieldErrors)
+        .filter(([, errors]) => errors.length > 0)
+        .map(([field, errors]) => `${field}: ${errors.join(" ")}`);
+      if (details.length) throw new Error(details.join("; "));
+    }
     throw new Error("Unable to send your message. Please try again.");
   }
 }

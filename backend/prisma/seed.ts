@@ -70,21 +70,7 @@ const prisma = new PrismaClient();
 const profileId = "seed-profile-portfolio";
 
 async function main() {
-  await prisma.user.upsert({
-    where: { email: "admin@portfolio.local" },
-    update: {
-      name: "Portfolio Admin",
-      password: "admin123",
-      role: "admin",
-    },
-    create: {
-      email: "admin@portfolio.local",
-      name: "Portfolio Admin",
-      password: "admin123",
-      role: "admin",
-    },
-  });
-
+  // Content seeding must never create or reset authentication credentials.
   await prisma.profile.upsert({
     where: { id: profileId },
     update: {

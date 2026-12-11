@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: Resend contact notification contract subset
+  version: 1.0.0
+servers:
+  - url: https://api.resend.com
+paths:
+  /emails:
+    post:
+      summary: Send an owner notification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from, to, subject, text, reply_to]
+              properties:
+                from: { type: string }
+                to: { type: array, items: { type: string } }
+                subject: { type: string }
+                text: { type: string }
+                reply_to: { type: string }
+      responses:
+        '200':
+          description: Provider accepted email (not proof of inbox delivery)
+          content:
+            application/json:
+              example: { id: simulated-email }
+        '500':
+          description: Provider unavailable

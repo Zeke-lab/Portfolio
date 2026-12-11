@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { requireAdmin, signToken } from "../middleware/auth.js";
+import { rateLimit } from "express-rate-limit";
+import { credentialVersion, requireAdmin, signToken } from "../middleware/auth.js";
 import {
   createCertification,
   createEducation,
@@ -116,7 +117,15 @@ function fileExtension(originalName: string, mimeType: string) {
   return mimeType.split("/")[1]?.replace("svg+xml", "svg") || "bin";
 }
 
-adminRouter.post("/login", async (request, response, next) => {
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Too many login attempts. Please try again in 15 minutes." },
+});
+
+adminRouter.post("/login", loginLimiter, async (request, response, next) => {
   try {
     const { email, password } = loginSchema.parse(request.body);
 
@@ -131,6 +140,7 @@ adminRouter.post("/login", async (request, response, next) => {
       sub: user.id,
       email: user.email,
       role: user.role,
+      credentialVersion: credentialVersion(user.password),
     });
 
     response.json({
