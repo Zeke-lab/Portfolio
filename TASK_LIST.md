@@ -7,7 +7,7 @@
 - [x] Recheck production deep links: `/architecture` renders the system map and `/case-study/0` renders Ah Nyar House when opened directly.
 - [x] Recheck production Resume button: browser downloaded `ye-myat-min-resume.pdf` successfully.
 - [x] Fix the LinkedIn URL found during launch checks: normalize missing HTTPS prefixes in the public profile mapping, covering contact, footer, and generated resume data. Frontend build passed; local browser verified both contact/footer destinations resolve to `https://www.linkedin.com/in/ye-myat-min-5904b91ba`.
-- [ ] Push/deploy the social-link normalization fix and verify the corrected live destinations.
+- [x] Push/deploy the social-link normalization fix: `b236a07` confirmed on remote `main`, Vercel reported deployment completed, and both live contact/footer LinkedIn links resolve to `https://www.linkedin.com/in/ye-myat-min-5904b91ba`.
 
 - [x] Add a navbar-name shortcut: five clicks with no more than 800ms between clicks open `/admin`; normal clicks still navigate home.
 
@@ -135,7 +135,7 @@ Start this only after Phase 1 content is approved and stable.
 
 ## Recommended next task
 
-Confirm production login/logout with the owner; protected read routes have passed live checks. Push/deploy the verified social-link fix, then confirm Gmail Reply-To and complete mobile/accessibility and launch metadata work. Deep links and resume download passed live checks. Contact email delivery and password recovery have been confirmed by the owner.
+Confirm production login/logout with the owner; protected read routes have passed live checks. Then confirm Gmail Reply-To and complete mobile/accessibility and launch metadata work. The social-link fix is deployed and verified. Deep links and resume download passed live checks. Contact email delivery and password recovery have been confirmed by the owner.
 
 ## Do it later
 - [x] Match contact topic dropdown and options to the shared dark/light theme.
