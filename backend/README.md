@@ -41,6 +41,17 @@ Verification: `npm test` uses mocked database operations and sends no real mail.
 
 ## Admin authentication and rollout
 
+### Forgot password
+
+The login page includes **Forgot password?**. Enter the admin's login email (`yemyatmin192@gmail.com` after the owner's requested account update). The backend accepts recovery only when this matches both an existing admin and the configured owner recovery email.
+
+- `ADMIN_RECOVERY_EMAIL`: owner recovery address; defaults to `CONTACT_EMAIL_TO`. Must match the admin login email. Never derived from a submitted recipient or public profile.
+- `ADMIN_RESET_ORIGIN`: trusted frontend origin for links; defaults to `https://yemyatmin.vercel.app`. For local testing set `http://localhost:5173`; HTTP is permitted only for localhost outside production.
+- Reuses `RESEND_API_KEY` and `CONTACT_EMAIL_FROM`. Deployment needs both frontend and backend updates.
+- Links expire in 15 minutes, are scoped to password recovery, and are signed using a key derived from the current password hash and JWT secret. Updating the hash invalidates all outstanding links and existing login sessions. An atomic compare-and-set prevents concurrent reuse. No schema migration is needed.
+- The browser reads the token from the URL fragment and removes it from the address bar. New passwords are 12–256 characters and require confirmation. Requesting a link never changes a password, and unknown accounts receive the same generic response. Recovery endpoints share a five-request/15-minute per-IP limit. Do not log reset tokens or request bodies.
+- After saving a new password, sign in normally. Existing offline `admin:set-password` remains a recovery option. No reset is performed automatically during deployment.
+
 `JWT_SECRET` is required and must contain at least 32 random characters. Generate a fresh secret in a password manager and set it in the backend environment before starting the new server. There is no default JWT secret. The new issuer/audience checks invalidate old sessions.
 
 Only existing users with the `admin` role and a salted scrypt password hash can log in. Login never creates accounts, promotes roles, resets passwords, or accepts legacy plaintext passwords. Content seeding no longer creates or resets an admin account.

@@ -14,7 +14,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [from, to, subject, text, reply_to]
+              required: [from, to, subject, text]
               properties:
                 from: { type: string }
                 to: { type: array, items: { type: string } }

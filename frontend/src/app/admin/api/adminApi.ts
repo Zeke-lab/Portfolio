@@ -43,6 +43,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 }
 
 export const adminApi = {
+  forgotPassword: (email: string) => request<{ message: string }>("/api/admin/forgot-password", { method: "POST", body: { email } }),
+  resetPassword: (token: string, password: string) => request<{ message: string }>("/api/admin/reset-password", { method: "POST", body: { token, password } }),
   login: (email: string, password: string) =>
     request<{ token: string; user: { id: string; name: string; email: string; role: string } }>(
       "/api/admin/login",

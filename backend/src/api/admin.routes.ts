@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
+import { forgotPasswordSchema, requestPasswordReset, resetAdminPassword, resetPasswordSchema } from "../services/password-reset.service.js";
 import { credentialVersion, requireAdmin, signToken } from "../middleware/auth.js";
 import {
   createCertification,
@@ -123,6 +124,32 @@ const loginLimiter = rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { error: "Too many login attempts. Please try again in 15 minutes." },
+});
+
+const recoveryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: "draft-8", legacyHeaders: false,
+  message: { error: "Too many password recovery attempts. Please try again in 15 minutes." },
+});
+
+adminRouter.post("/forgot-password", recoveryLimiter, async (request, response, next) => {
+  response.setHeader("Cache-Control", "no-store");
+  try {
+    const { email } = forgotPasswordSchema.parse(request.body);
+    await requestPasswordReset(email);
+    response.json({ message: "If this is the configured admin account, a reset link will be sent to its recovery inbox." });
+  } catch (error) { next(error); }
+});
+
+adminRouter.post("/reset-password", recoveryLimiter, async (request, response, next) => {
+  response.setHeader("Cache-Control", "no-store");
+  try {
+    const { token, password } = resetPasswordSchema.parse(request.body);
+    if (!await resetAdminPassword(token, password)) {
+      response.status(400).json({ error: "This reset link is invalid, expired, or already used. Request a new link." });
+      return;
+    }
+    response.json({ message: "Password updated. Sign in with your new password." });
+  } catch (error) { next(error); }
 });
 
 adminRouter.post("/login", loginLimiter, async (request, response, next) => {

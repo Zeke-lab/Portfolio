@@ -1,4 +1,6 @@
 import { Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
+import PasswordRecovery from "./PasswordRecovery";
 import { useAdminDashboard } from "./useAdminDashboard";
 import { ProfileSection } from "./sections/ProfileSection";
 import { ProjectsSection } from "./sections/ProjectsSection";
@@ -8,6 +10,13 @@ import { EducationSection } from "./sections/EducationSection";
 
 export default function AdminDashboard() {
   const state = useAdminDashboard();
+  const [recoveryMode, setRecoveryMode] = useState<"forgot" | "reset" | null>(() => window.location.pathname === "/admin/reset-password" ? "reset" : null);
+
+  if (recoveryMode) {
+    return <PasswordRecovery mode={recoveryMode} onBack={() => {
+      window.location.assign("/admin");
+    }} />;
+  }
 
   const openPublicPortfolio = () => {
     window.open(`${window.location.origin}/`, "_blank", "noopener,noreferrer");
@@ -65,6 +74,7 @@ export default function AdminDashboard() {
               </div>
             </div>
 
+            <button type="button" onClick={() => setRecoveryMode("forgot")} className="rounded-lg py-2 text-sm font-medium text-primary-text">Forgot password?</button>
             {state.error && <p className="text-sm text-destructive">{state.error}</p>}
 
             <button
