@@ -150,6 +150,17 @@ function isUsableAssetUrl(value?: string | null) {
   return Boolean(value && !value.includes("localhost:4000/uploads/") && !value.includes("127.0.0.1:4000/uploads/"));
 }
 
+function normalizeSocialUrl(value?: string | null) {
+  const address = value?.trim();
+  if (!address) return null;
+  try {
+    const url = new URL(address.startsWith("//") ? `https:${address}` : /^[a-z][a-z\d+.-]*:/i.test(address) ? address : `https://${address}`);
+    return ["https:", "http:"].includes(url.protocol) && url.hostname.includes(".") ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchPortfolioContent(): Promise<PortfolioView> {
   const response = await fetch(`${API_URL}/api/portfolio/content`);
   if (!response.ok) throw new Error("Unable to load portfolio content.");
@@ -162,9 +173,9 @@ export async function fetchPortfolioContent(): Promise<PortfolioView> {
   const socialLinks = content.profile?.socialLinks ?? [];
   const profile = content.profile ? {
     ...content.profile,
-    githubUrl: content.profile.githubUrl || socialLinks.find((link) => /github/i.test(link.label))?.url || null,
-    linkedinUrl: content.profile.linkedinUrl || socialLinks.find((link) => /linkedin/i.test(link.label))?.url || null,
-    websiteUrl: content.profile.websiteUrl || socialLinks.find((link) => /website|portfolio/i.test(link.label))?.url || null,
+    githubUrl: normalizeSocialUrl(content.profile.githubUrl || socialLinks.find((link) => /github/i.test(link.label))?.url),
+    linkedinUrl: normalizeSocialUrl(content.profile.linkedinUrl || socialLinks.find((link) => /linkedin/i.test(link.label))?.url),
+    websiteUrl: normalizeSocialUrl(content.profile.websiteUrl || socialLinks.find((link) => /website|portfolio/i.test(link.label))?.url),
   } : content.profile;
 
   return {

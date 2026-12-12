@@ -2,14 +2,19 @@
 
 - [x] Change the existing admin login email to `yemyatmin192@gmail.com` at the owner's request; preserve password hash, role, and portfolio content.
 - [x] Implement email-based Forgot password and single-use, 15-minute reset links, password confirmation, and session invalidation without a schema migration.
-- [ ] Deploy the password recovery frontend/backend changes and verify a real reset email and successful new-password login. No live password reset has been performed by the agent.
+- [x] Deploy password recovery: `39f156a` pushed to `main`, Vercel recovery UI verified, and Render reported Deploy succeeded / Live. Owner confirmed production recovery testing completed.
+- [x] Verify production API protection: `/api/admin/me` and `/api/admin/content` return HTTP 401 with both missing and invalid tokens; `/health` returns HTTP 200. Rechecked after the owner's recovery test.
+- [x] Recheck production deep links: `/architecture` renders the system map and `/case-study/0` renders Ah Nyar House when opened directly.
+- [x] Recheck production Resume button: browser downloaded `ye-myat-min-resume.pdf` successfully.
+- [x] Fix the LinkedIn URL found during launch checks: normalize missing HTTPS prefixes in the public profile mapping, covering contact, footer, and generated resume data. Frontend build passed; local browser verified both contact/footer destinations resolve to `https://www.linkedin.com/in/ye-myat-min-5904b91ba`.
+- [ ] Push/deploy the social-link normalization fix and verify the corrected live destinations.
 
 - [x] Add a navbar-name shortcut: five clicks with no more than 800ms between clicks open `/admin`; normal clicks still navigate home.
 
 - [x] Add contact email notification support after database storage, with sender Reply-To and failure isolation.
 - [x] Configure the three Resend email variables in Render; variable presence verified in the dashboard. Initial sender: `onboarding@resend.dev`, recipient: `yemyatmin192@gmail.com` (Resend account email restriction applies).
 - [x] Push security, contact email, validation, and navbar shortcut changes to GitHub `main`: `042a54c`. Frontend/backend builds and all six backend tests passed.
-- [x] Owner reported completing the Render manual deployment after the push. The previously observed live commit was `454ddf2`; independently verify the new live commit is `042a54c`.
+- [x] Independently verify Render deployments: `042a54c` was live before the recovery rollout; `39f156a` subsequently deployed successfully.
 - [x] Verify contact email delivery: owner confirmed the email was tested successfully.
 - [ ] Confirm Reply-To points to the visitor by opening Reply in Gmail and checking the recipient without sending. Earlier saved messages are not emailed retroactively.
 - [ ] Replace the Resend test sender with a verified-domain sender for production use.
@@ -17,9 +22,9 @@
 ## Handoff — December 12, 2026
 
 - Hosting: Vercel serves the frontend, Render runs the Express API, and Supabase stores data and files. Email environment variables belong in Render, not Vercel.
-- Source checkpoint: `042a54c` is confirmed on remote `main`. No API keys or environment files were committed.
-- Earlier delivery investigation found the old backend still running. The owner subsequently completed deployment and confirmed email testing succeeded. Reply-To and production admin checks remain pending.
-- Next session: verify production admin login/logout and protected API responses, then confirm Reply-To and complete launch QA.
+- Source checkpoint: `39f156a` is confirmed on remote `main` and deployed to the frontend/backend. No API keys or environment files were committed.
+- Owner confirmed contact email delivery and production password recovery testing. Live protected read routes reject missing and invalid credentials. Authenticated logout and Gmail Reply-To verification remain pending unless separately confirmed by the owner.
+- Current follow-up: confirm authenticated login/logout, then Gmail Reply-To and launch QA. Verified sender setup requires a domain owned by the portfolio owner.
 
 - [x] Tie the loader completion to the real portfolio fetch: reach UI, show Ready, and fade out before opening the page.
 
@@ -45,7 +50,7 @@ The project foundation is in place.
 - [x] The frontend production build passes after API integration.
 - [x] Approved personal content has replaced the public portfolio placeholders.
 - [x] The frontend portfolio sections no longer use local `content.ts` data.
-- [x] The contact form uses the backend endpoint to store messages; deployed verification remains pending.
+- [x] The contact form uses the backend endpoint to store messages; owner confirmed deployed email delivery testing succeeded.
 - [x] An admin dashboard and JWT authentication are implemented for portfolio content management.
 
 ## Phase 1 — Populate the public portfolio
@@ -104,7 +109,7 @@ Start this only after Phase 1 content is approved and stable.
 
 ### Remaining work
 - [x] Reset the existing admin password using the hashing script. Database readiness check confirms one admin with a hashed password; the owner confirmed local login works.
-- [ ] Finish production admin verification: confirm the live security commit and production JWT configuration, then verify login/logout and protected routes. Password reset and local login are complete; production authentication remains unverified.
+- [ ] Finish production admin verification: recovery deployed and owner-tested; protected read routes return 401 without valid credentials. Running production server enforces JWT secret configuration at startup. Confirm authenticated login/logout separately before closing this item.
 - [x] Add a location field to admin education form. Education location is already included in the institution information, so a separate field is not needed.
 - [x] Replace the browser-native month picker with a custom styled month picker for consistent dark theme. Kept the existing month input because the current behavior is acceptable.
 - [x] Replace placeholder public portfolio content with approved personal data for every section.
@@ -130,7 +135,7 @@ Start this only after Phase 1 content is approved and stable.
 
 ## Recommended next task
 
-Verify production admin login/logout and protected API responses. Then confirm Reply-To, check deep links and resume download, and complete mobile/accessibility and launch metadata work. Email delivery has been confirmed by the owner.
+Confirm production login/logout with the owner; protected read routes have passed live checks. Push/deploy the verified social-link fix, then confirm Gmail Reply-To and complete mobile/accessibility and launch metadata work. Deep links and resume download passed live checks. Contact email delivery and password recovery have been confirmed by the owner.
 
 ## Do it later
 - [x] Match contact topic dropdown and options to the shared dark/light theme.
