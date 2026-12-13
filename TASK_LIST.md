@@ -1,5 +1,8 @@
 # Portfolio Task List
 
+- [x] Push YE favicon, skill-action improvement, and confirmed admin/mobile/Reply-To results to main: ad88733 (December 13, 2026).
+- [ ] Verify Vercel rollout for ad88733, check the live favicon, and confirm skill visibility/delete behavior while signed in.
+
 - [x] Change the existing admin login email to `yemyatmin192@gmail.com` at the owner's request; preserve password hash, role, and portfolio content.
 - [x] Implement email-based Forgot password and single-use, 15-minute reset links, password confirmation, and session invalidation without a schema migration.
 - [x] Deploy password recovery: `39f156a` pushed to `main`, Vercel recovery UI verified, and Render reported Deploy succeeded / Live. Owner confirmed production recovery testing completed.
@@ -22,9 +25,9 @@
 ## Handoff — December 12, 2026
 
 - Hosting: Vercel serves the frontend, Render runs the Express API, and Supabase stores data and files. Email environment variables belong in Render, not Vercel.
-- Source checkpoint: `39f156a` is confirmed on remote `main` and deployed to the frontend/backend. No API keys or environment files were committed.
+- Source checkpoint: `ad88733` is confirmed on remote `main` with the YE favicon and skill-action improvement. Frontend build passed; Vercel deployment was pending at the latest check. Backend remains on the previously verified recovery release `39f156a`. No API keys or environment files were committed.
 - Owner confirmed contact email delivery and production password recovery testing. Live protected read routes reject missing and invalid credentials. Owner subsequently confirmed admin logout and mobile review passed. Owner also confirmed Gmail Reply-To passes.
-- Current follow-up: verify the local skill-action improvement, then add launch branding/metadata. Verified sender setup requires a domain owned by the portfolio owner.
+- Current follow-up: verify the deployed skill-action improvement after Vercel finishes, then add launch branding/metadata. Verified sender setup requires a domain owned by the portfolio owner.
 
 - [x] Tie the loader completion to the real portfolio fetch: reach UI, show Ready, and fade out before opening the page.
 
@@ -131,8 +134,8 @@ Start this only after Phase 1 content is approved and stable.
 - [x] Configure production environment variables and CORS.
 - [x] Deploy the database, API, and frontend separately.
 - [ ] Add a custom domain, metadata, social sharing image, favicon, and analytics if wanted.
-- [x] Install the owner's favicon.io package in frontend/public: ICO, 16/32px browser PNGs, Apple touch icon, Android icons, and named web manifest; reference icons/manifest/theme color in frontend/index.html. Owner supplied a replacement favicon_io (2) package with white script YE on royal blue; all six browser/phone artwork files are copied from that package. Removed the temporary geometric Y SVG so browsers use the approved artwork. Local integration; deployment pending.
-- [x] Remove the redundant full-dashboard reload after skill visibility/delete succeeds; update only the affected skill in local state using the API result. Local implementation; authenticated interaction verification and deployment still pending.
+- [x] Install the owner's favicon.io package in frontend/public: ICO, 16/32px browser PNGs, Apple touch icon, Android icons, and named web manifest; reference icons/manifest/theme color in frontend/index.html. Owner supplied a replacement favicon_io (2) package with white script YE on royal blue; all six browser/phone artwork files are copied from that package. Removed the temporary geometric Y SVG so browsers use the approved artwork. Build passed and all six production icon files match the approved replacement package. Pushed to main in ad88733; Vercel deployment/live icon verification pending.
+- [x] Remove the redundant full-dashboard reload after skill visibility/delete succeeds; update only the affected skill in local state using the API result. Frontend build passed; pushed to main in ad88733. Vercel deployment and authenticated visibility/delete interaction verification remain pending.
 - [ ] Perform a final cross-browser, mobile, accessibility, and link check.
 - [ ] Verify the deployed contact form and admin authentication.
 
