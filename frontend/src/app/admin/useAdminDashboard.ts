@@ -327,7 +327,7 @@ export function useAdminDashboard() {
     try {
       await adminApi.deleteSkill(token, skillId);
       if (editingSkillId === skillId) resetSkillDraft();
-      await fetchAdminContent(token);
+      setContent((current) => current ? { ...current, skills: current.skills.filter((skill) => skill.id !== skillId) } : current);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Unable to delete skill");
     } finally {
@@ -342,8 +342,8 @@ export function useAdminDashboard() {
     setError(null);
 
     try {
-      await adminApi.updateSkillVisibility(token, skill.id, !skill.visible);
-      await fetchAdminContent(token);
+      const { skill: updatedSkill } = await adminApi.updateSkillVisibility(token, skill.id, !skill.visible);
+      setContent((current) => current ? { ...current, skills: current.skills.map((entry) => entry.id === skill.id ? updatedSkill : entry) } : current);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Unable to update skill visibility");
     } finally {

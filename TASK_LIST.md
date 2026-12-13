@@ -16,15 +16,15 @@
 - [x] Push security, contact email, validation, and navbar shortcut changes to GitHub `main`: `042a54c`. Frontend/backend builds and all six backend tests passed.
 - [x] Independently verify Render deployments: `042a54c` was live before the recovery rollout; `39f156a` subsequently deployed successfully.
 - [x] Verify contact email delivery: owner confirmed the email was tested successfully.
-- [ ] Confirm Reply-To points to the visitor by opening Reply in Gmail and checking the recipient without sending. Earlier saved messages are not emailed retroactively.
+- [x] Confirm Gmail Reply-To: owner verified Reply addresses the visitor rather than onboarding@resend.dev (December 13, 2026). Earlier saved messages are not emailed retroactively.
 - [ ] Replace the Resend test sender with a verified-domain sender for production use.
 
 ## Handoff — December 12, 2026
 
 - Hosting: Vercel serves the frontend, Render runs the Express API, and Supabase stores data and files. Email environment variables belong in Render, not Vercel.
 - Source checkpoint: `39f156a` is confirmed on remote `main` and deployed to the frontend/backend. No API keys or environment files were committed.
-- Owner confirmed contact email delivery and production password recovery testing. Live protected read routes reject missing and invalid credentials. Authenticated logout and Gmail Reply-To verification remain pending unless separately confirmed by the owner.
-- Current follow-up: confirm authenticated login/logout, then Gmail Reply-To and launch QA. Verified sender setup requires a domain owned by the portfolio owner.
+- Owner confirmed contact email delivery and production password recovery testing. Live protected read routes reject missing and invalid credentials. Owner subsequently confirmed admin logout and mobile review passed. Owner also confirmed Gmail Reply-To passes.
+- Current follow-up: verify the local skill-action improvement, then add launch branding/metadata. Verified sender setup requires a domain owned by the portfolio owner.
 
 - [x] Tie the loader completion to the real portfolio fetch: reach UI, show Ready, and fade out before opening the page.
 
@@ -109,13 +109,14 @@ Start this only after Phase 1 content is approved and stable.
 
 ### Remaining work
 - [x] Reset the existing admin password using the hashing script. Database readiness check confirms one admin with a hashed password; the owner confirmed local login works.
-- [ ] Finish production admin verification: recovery deployed and owner-tested; protected read routes return 401 without valid credentials. Running production server enforces JWT secret configuration at startup. Confirm authenticated login/logout separately before closing this item.
+- [x] Finish production admin verification: owner confirmed production admin logout passes; recovery was previously owner-tested and live protected read routes reject missing/invalid credentials. Running server enforces JWT secret configuration at startup.
 - [x] Add a location field to admin education form. Education location is already included in the institution information, so a separate field is not needed.
 - [x] Replace the browser-native month picker with a custom styled month picker for consistent dark theme. Kept the existing month input because the current behavior is acceptable.
 - [x] Replace placeholder public portfolio content with approved personal data for every section.
 - [x] Add the final generated resume PDF and connect the resume buttons.
 - [x] Final hosting, environment, and production deployment setup verified; future code changes will be redeployed from main.
-- [ ] Final QA for accessibility, mobile layout, and links before launch.
+- [x] Owner completed mobile review and reported everything works (December 13, 2026).
+- [ ] Complete remaining accessibility and cross-browser launch checks.
 - [x] Keep Skills and Tech Stack as one public technical-skills section: the `TechStack` component displays skill categories and technologies from the database.
 - [x] Edit the project card and education section according to senior developer feedback.
 
@@ -130,12 +131,14 @@ Start this only after Phase 1 content is approved and stable.
 - [x] Configure production environment variables and CORS.
 - [x] Deploy the database, API, and frontend separately.
 - [ ] Add a custom domain, metadata, social sharing image, favicon, and analytics if wanted.
+- [x] Install the owner's favicon.io package in frontend/public: ICO, 16/32px browser PNGs, Apple touch icon, Android icons, and named web manifest; reference icons/manifest/theme color in frontend/index.html. Owner supplied a replacement favicon_io (2) package with white script YE on royal blue; all six browser/phone artwork files are copied from that package. Removed the temporary geometric Y SVG so browsers use the approved artwork. Local integration; deployment pending.
+- [x] Remove the redundant full-dashboard reload after skill visibility/delete succeeds; update only the affected skill in local state using the API result. Local implementation; authenticated interaction verification and deployment still pending.
 - [ ] Perform a final cross-browser, mobile, accessibility, and link check.
 - [ ] Verify the deployed contact form and admin authentication.
 
 ## Recommended next task
 
-Confirm production login/logout with the owner; protected read routes have passed live checks. Then confirm Gmail Reply-To and complete mobile/accessibility and launch metadata work. The social-link fix is deployed and verified. Deep links and resume download passed live checks. Contact email delivery and password recovery have been confirmed by the owner.
+Admin logout and mobile review are owner-confirmed; protected read routes have passed live checks. Gmail Reply-To is owner-confirmed. Complete accessibility/cross-browser and launch metadata work. The social-link fix is deployed and verified. Deep links and resume download passed live checks. Contact email delivery and password recovery have been confirmed by the owner.
 
 ## Do it later
 - [x] Match contact topic dropdown and options to the shared dark/light theme.
